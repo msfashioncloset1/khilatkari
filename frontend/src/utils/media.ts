@@ -1,3 +1,12 @@
+const highResSessionUrls = new Map<string, { width: number; url: string }>();
+
+function getCanonicalCloudinaryKey(url: string): string {
+  return url.replace(
+    /\/image\/upload\/(?:[^/]+\/)?(v\d+\/)/,
+    "/image/upload/$1"
+  );
+}
+
 export function optimizeCloudinaryUrl(url: string, maxWidth: number = 1200): string {
   if (!url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) {
     return url;
@@ -6,11 +15,49 @@ export function optimizeCloudinaryUrl(url: string, maxWidth: number = 1200): str
   if (
     url.includes("/image/upload/f_") ||
     url.includes("/image/upload/q_") ||
-    url.includes("/image/upload/w_")
+    url.includes("/image/upload/w_") ||
+    url.includes("/image/upload/c_")
   ) {
     return url;
   }
-  return url.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${maxWidth}/`);
+
+  const safeWidth = Number.isFinite(maxWidth) && maxWidth > 0 ? Math.round(maxWidth) : 1200;
+  const canonicalKey = getCanonicalCloudinaryKey(url);
+  const existing = highResSessionUrls.get(canonicalKey);
+
+  // If this exact asset was already requested at a higher or equal width in this session
+  // (e.g. active Hero slide at 1200px reused by a Featured Product card at 600px),
+  // return the already-loaded URL so the browser reuses its memory/HTTP cache.
+  if (existing && existing.width >= safeWidth) {
+    return existing.url;
+  }
+
+  const transformed = url.replace(
+    "/image/upload/",
+    `/image/upload/f_auto,q_auto,c_limit,w_${safeWidth}/`
+  );
+
+  if (safeWidth >= 1000) {
+    highResSessionUrls.set(canonicalKey, { width: safeWidth, url: transformed });
+  }
+
+  return transformed;
+}
+
+export function optimizeCloudinaryVideoUrl(url: string): string {
+  if (!url.includes("res.cloudinary.com") || !url.includes("/video/upload/")) {
+    return url;
+  }
+  if (
+    url.includes("/video/upload/f_") ||
+    url.includes("/video/upload/q_") ||
+    url.includes("/video/upload/w_") ||
+    url.includes("/video/upload/c_") ||
+    url.includes("/video/upload/vc_")
+  ) {
+    return url;
+  }
+  return url.replace("/video/upload/", "/video/upload/f_auto,q_auto/");
 }
 
 /**
@@ -41,8 +88,13 @@ export function getMediaUrl(src?: string, maxWidth: number = 1200): string {
   }
 
   if (lower.startsWith("https://") || lower.startsWith("http://")) {
-    if (lower.includes("res.cloudinary.com") && lower.includes("/image/upload/")) {
-      return optimizeCloudinaryUrl(trimmed, maxWidth);
+    if (lower.includes("res.cloudinary.com")) {
+      if (lower.includes("/image/upload/")) {
+        return optimizeCloudinaryUrl(trimmed, maxWidth);
+      }
+      if (lower.includes("/video/upload/")) {
+        return optimizeCloudinaryVideoUrl(trimmed);
+      }
     }
     return trimmed;
   }

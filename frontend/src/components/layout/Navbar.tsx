@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X, MessageCircle } from "lucide-react";
 import InstagramIcon from "../ui/InstagramIcon";
 import { BRAND, NAV_LINKS, WHATSAPP_URL } from "../../data/constants";
+import { prefetchRoute } from "../../utils/routePrefetch";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,8 +51,9 @@ export default function Navbar() {
                     src="/images/logo-circle.png"
                     alt="KhilatKari"
                     className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                    width="1024"
-                    height="1024"
+                    width="192"
+                    height="192"
+                    decoding="async"
                   />
                 </picture>
               </div>
@@ -82,6 +84,9 @@ export default function Navbar() {
                 <NavLink
                   key={link.href}
                   to={link.href}
+                  onMouseEnter={() => prefetchRoute(link.href)}
+                  onFocus={() => prefetchRoute(link.href)}
+                  onTouchStart={() => prefetchRoute(link.href)}
                   className={({ isActive }) =>
                     `text-xs font-medium tracking-[0.1em] uppercase transition-colors duration-200 ${
                       isActive
@@ -111,6 +116,9 @@ export default function Navbar() {
               {/* Desktop Appointment CTA (Hidden on mobile devices, visible on laptop/desktop) */}
               <Link
                 to="/appointments"
+                onMouseEnter={() => prefetchRoute("/appointments")}
+                onFocus={() => prefetchRoute("/appointments")}
+                onTouchStart={() => prefetchRoute("/appointments")}
                 className="hidden lg:inline-flex items-center justify-center h-9 px-5 text-xs tracking-[0.1em] font-medium uppercase bg-[#1C1814] text-[#FAF8F5] border border-[#1C1814] hover:bg-[#C9A96E] hover:border-[#C9A96E] transition-all rounded-xs shrink-0 whitespace-nowrap shadow-xs"
                 aria-label="Book Appointment"
               >
@@ -156,6 +164,8 @@ export default function Navbar() {
               <NavLink
                 key={link.href}
                 to={link.href}
+                onMouseEnter={() => prefetchRoute(link.href)}
+                onTouchStart={() => prefetchRoute(link.href)}
                 className={({ isActive }) =>
                   `py-3.5 text-xl border-b border-[#E0D8CE]/70 font-display font-medium transition-colors flex items-center justify-between ${
                     isActive ? "text-[#C9A96E]" : "text-[#1C1814]"

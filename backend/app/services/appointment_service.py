@@ -1,3 +1,4 @@
+import asyncio
 from typing import Optional, List
 from datetime import datetime, timezone, date
 from bson import ObjectId
@@ -44,10 +45,16 @@ async def get_all_appointments(
     if date_filter:
         query["preferredDate"] = date_filter
 
-    total = await col.count_documents(query)
     skip = (page - 1) * limit
     cursor = col.find(query).sort("createdAt", -1).skip(skip).limit(limit)
-    appointments = [doc_to_dict(doc) async for doc in cursor]
+
+    async def _fetch_docs():
+        return [doc_to_dict(doc) async for doc in cursor]
+
+    total, appointments = await asyncio.gather(
+        col.count_documents(query),
+        _fetch_docs(),
+    )
     return {"appointments": appointments, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 
 
@@ -76,31 +83,41 @@ async def get_appointment_stats() -> dict:
     col = get_appointments_collection()
     today_str = date.today().isoformat()
 
-    # Status counts
-    pending = await col.count_documents({"status": "pending"})
-    contacted = await col.count_documents({"status": "contacted"})
-    confirmed = await col.count_documents({"status": "confirmed"})
-    completed = await col.count_documents({"status": "completed"})
-    cancelled = await col.count_documents({"status": "cancelled"})
-    total = await col.count_documents({})
-
-    # Today's appointments (by preferredDate)
-    today_count = await col.count_documents({"preferredDate": today_str})
-
-    # Upcoming (confirmed + preferredDate >= today)
-    upcoming = await col.count_documents({
-        "status": {"$in": ["confirmed", "contacted"]},
-        "preferredDate": {"$gte": today_str},
-    })
-
-    # City breakdown
     city_pipeline = [
         {"$group": {"_id": "$city", "count": {"$sum": 1}}},
         {"$sort": {"count": -1}},
     ]
-    city_breakdown = {}
-    async for doc in col.aggregate(city_pipeline):
-        city_breakdown[doc["_id"]] = doc["count"]
+
+    async def _fetch_city_breakdown():
+        breakdown = {}
+        async for doc in col.aggregate(city_pipeline):
+            breakdown[doc["_id"]] = doc["count"]
+        return breakdown
+
+    (
+        pending,
+        contacted,
+        confirmed,
+        completed,
+        cancelled,
+        total,
+        today_count,
+        upcoming,
+        city_breakdown,
+    ) = await asyncio.gather(
+        col.count_documents({"status": "pending"}),
+        col.count_documents({"status": "contacted"}),
+        col.count_documents({"status": "confirmed"}),
+        col.count_documents({"status": "completed"}),
+        col.count_documents({"status": "cancelled"}),
+        col.count_documents({}),
+        col.count_documents({"preferredDate": today_str}),
+        col.count_documents({
+            "status": {"$in": ["confirmed", "contacted"]},
+            "preferredDate": {"$gte": today_str},
+        }),
+        _fetch_city_breakdown(),
+    )
 
     return {
         "totalAppointments": total,

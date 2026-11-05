@@ -19,19 +19,36 @@ import { getMediaUrl } from "../utils/media";
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [product, setProduct] = useState<Product | null>(null);
+  const initialCachedProduct = slug ? productsService.getCachedBySlug(slug) : null;
+  const [product, setProduct] = useState<Product | null>(initialCachedProduct);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [selectedMedia, setSelectedMedia] = useState<{ type: "image" | "video"; url: string }>({
-    type: "image",
-    url: "",
+  const [selectedMedia, setSelectedMedia] = useState<{ type: "image" | "video"; url: string }>(() => {
+    if (initialCachedProduct?.images && initialCachedProduct.images.length > 0) {
+      return { type: "image", url: initialCachedProduct.images[0] };
+    }
+    if (initialCachedProduct?.videos && initialCachedProduct.videos.length > 0) {
+      return { type: "video", url: initialCachedProduct.videos[0] };
+    }
+    return { type: "image", url: "" };
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(() => !initialCachedProduct);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
-    setLoading(true);
+    const cachedItem = productsService.getCachedBySlug(slug);
+    if (cachedItem) {
+      setProduct(cachedItem);
+      if (cachedItem.images && cachedItem.images.length > 0) {
+        setSelectedMedia({ type: "image", url: cachedItem.images[0] });
+      } else if (cachedItem.videos && cachedItem.videos.length > 0) {
+        setSelectedMedia({ type: "video", url: cachedItem.videos[0] });
+      }
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setError("");
     window.scrollTo(0, 0);
 
@@ -41,15 +58,22 @@ export default function ProductDetailPage() {
         if (res.success && res.data) {
           const item = res.data;
           setProduct(item);
-          if (item.images && item.images.length > 0) {
-            setSelectedMedia({ type: "image", url: item.images[0] });
-          } else if (item.videos && item.videos.length > 0) {
-            setSelectedMedia({ type: "video", url: item.videos[0] });
-          }
+          setSelectedMedia((prev) => {
+            if (prev.url) return prev;
+            if (item.images && item.images.length > 0) {
+              return { type: "image", url: item.images[0] };
+            }
+            if (item.videos && item.videos.length > 0) {
+              return { type: "video", url: item.videos[0] };
+            }
+            return prev;
+          });
           // Fetch related in same category
           return productsService.getAll({ category: item.category, limit: 4 });
         } else {
-          setError("Product not found");
+          if (!cachedItem) {
+            setError("Product not found");
+          }
           return null;
         }
       })
@@ -60,7 +84,11 @@ export default function ProductDetailPage() {
           );
         }
       })
-      .catch(() => setError("Unable to load piece details."))
+      .catch(() => {
+        if (!cachedItem) {
+          setError("Unable to load piece details.");
+        }
+      })
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -172,8 +200,10 @@ export default function ProductDetailPage() {
                     title={`View photo ${idx + 1}`}
                   >
                     <img
-                      src={getMediaUrl(img)}
+                      src={getMediaUrl(img, 200)}
                       alt={`${product.name} view ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         const target = e.currentTarget;
                         if (!target.src.endsWith("/images/placeholder.jpg")) {

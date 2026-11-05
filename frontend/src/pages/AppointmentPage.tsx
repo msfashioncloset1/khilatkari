@@ -24,9 +24,13 @@ export default function AppointmentPage() {
   const preselectedCollection = searchParams.get("collection") || "";
   const preselectedProductId = searchParams.get("product") || "";
   const preselectedProductName = searchParams.get("productName") || "";
-  const [categoryOptions, setCategoryOptions] = useState<string[]>(
-    CATEGORIES.filter((c) => c !== "All")
-  );
+  const [categoryOptions, setCategoryOptions] = useState<string[]>(() => {
+    const cached = categoriesService.getCachedAll();
+    if (cached && cached.length > 0) {
+      return cached.map((c) => c.name);
+    }
+    return CATEGORIES.filter((c) => c !== "All");
+  });
 
   const [formData, setFormData] = useState<AppointmentCreate>({
     customerName: "",

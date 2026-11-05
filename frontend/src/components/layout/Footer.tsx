@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MessageCircle, MapPin, Calendar } from "lucide-react";
 import InstagramIcon from "../ui/InstagramIcon";
 import { BRAND, CITIES, NAV_LINKS, WHATSAPP_URL } from "../../data/constants";
+import { prefetchRoute } from "../../utils/routePrefetch";
 
 export default function Footer() {
   return (
@@ -19,8 +20,10 @@ export default function Footer() {
                     src="/images/logo-circle.png"
                     alt="KhilatKari"
                     className="w-full h-full object-cover object-center"
-                    width="1024"
-                    height="1024"
+                    width="192"
+                    height="192"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </picture>
               </div>
@@ -80,6 +83,8 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
+                    onMouseEnter={() => prefetchRoute(link.href)}
+                    onTouchStart={() => prefetchRoute(link.href)}
                     className="text-[#C8BBA8] hover:text-[#C9A96E] transition-colors inline-block py-0.5"
                   >
                     {link.label}

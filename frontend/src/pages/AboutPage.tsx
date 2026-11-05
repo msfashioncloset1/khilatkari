@@ -112,9 +112,10 @@ function CollageImg({
   const zoom = slot?.zoom ?? 1.0;
   return (
     <img
-      src={getMediaUrl(src)}
+      src={getMediaUrl(src, 600)}
       alt={alt}
       className={className}
+      loading="lazy"
       decoding="async"
       onError={(e) => {
         const target = e.currentTarget;

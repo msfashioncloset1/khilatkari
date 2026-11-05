@@ -27,13 +27,24 @@ function getCachedCollectionsConfig(): CollectionsPageConfig | null {
 
 export default function CollectionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [total, setTotal] = useState(0);
-  const [pages, setPages] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const category = searchParams.get("category") || "All";
+  const search = searchParams.get("search") || "";
+  const page = parseInt(searchParams.get("page") || "1");
+
+  const initialCachedList = productsService.getCachedList({
+    category: category === "All" ? undefined : category,
+    search: search || undefined,
+    page,
+    limit: 12,
+  });
+
+  const [products, setProducts] = useState<Product[]>(() => initialCachedList?.products || []);
+  const [total, setTotal] = useState<number>(() => initialCachedList?.total || 0);
+  const [pages, setPages] = useState<number>(() => initialCachedList?.pages || 1);
+  const [loading, setLoading] = useState<boolean>(() => !initialCachedList);
   const [error, setError] = useState("");
   const [cms, setCms] = useState<CollectionsPageConfig | null>(getCachedCollectionsConfig);
-  const [dbCategories, setDbCategories] = useState<Category[]>([]);
+  const [dbCategories, setDbCategories] = useState<Category[]>(() => categoriesService.getCachedAll() || []);
 
   useEffect(() => {
     homepageService
@@ -42,7 +53,10 @@ export default function CollectionsPage() {
         const data = res.data;
         if (res.success && data) {
           if (data.collectionsPage) {
-            setCms(data.collectionsPage);
+            setCms((prev) => {
+              if (JSON.stringify(prev) === JSON.stringify(data.collectionsPage)) return prev;
+              return data.collectionsPage || null;
+            });
           }
           try {
             localStorage.setItem(STORAGE_KEY_CONTENT, JSON.stringify(data));
@@ -56,28 +70,36 @@ export default function CollectionsPage() {
       .getAll()
       .then((res) => {
         if (res.success && res.data && res.data.length > 0) {
-          setDbCategories(res.data);
+          setDbCategories((prev) => {
+            if (JSON.stringify(prev) === JSON.stringify(res.data)) return prev;
+            return res.data!;
+          });
         }
       })
       .catch(() => {});
   }, []);
 
-  const category = searchParams.get("category") || "All";
-  const search = searchParams.get("search") || "";
-  const page = parseInt(searchParams.get("page") || "1");
-
   const [searchInput, setSearchInput] = useState(search);
 
   useEffect(() => {
-    setLoading(true);
+    const queryParams = {
+      category: category === "All" ? undefined : category,
+      search: search || undefined,
+      page,
+      limit: 12,
+    };
+    const cached = productsService.getCachedList(queryParams);
+    if (cached) {
+      setProducts(cached.products);
+      setTotal(cached.total);
+      setPages(cached.pages);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setError("");
     productsService
-      .getAll({
-        category: category === "All" ? undefined : category,
-        search: search || undefined,
-        page,
-        limit: 12,
-      })
+      .getAll(queryParams)
       .then((res) => {
         if (res.success && res.data) {
           setProducts(res.data.products);
@@ -85,7 +107,11 @@ export default function CollectionsPage() {
           setPages(res.data.pages);
         }
       })
-      .catch(() => setError("Unable to load products. Please try again."))
+      .catch(() => {
+        if (!cached) {
+          setError("Unable to load products. Please try again.");
+        }
+      })
       .finally(() => setLoading(false));
   }, [category, search, page]);
 

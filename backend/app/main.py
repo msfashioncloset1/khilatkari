@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -80,6 +81,16 @@ async def add_security_headers(request: Request, call_next):
     is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     if is_https and settings.environment.lower() == "production":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+
+    # Public read-only API endpoints: allow short browser/edge caching with stale-while-revalidate
+    path = request.url.path
+    if (
+        request.method == "GET"
+        and response.status_code == 200
+        and "Cache-Control" not in response.headers
+        and path.startswith(("/api/homepage", "/api/categories", "/api/products"))
+    ):
+        response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=300"
 
     return response
 
@@ -161,6 +172,8 @@ allowed_origins = get_allowed_cors_origins(
     environment=settings.environment,
     frontend_url=settings.frontend_url,
 )
+
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 app.add_middleware(
     CORSMiddleware,

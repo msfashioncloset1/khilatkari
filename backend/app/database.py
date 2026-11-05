@@ -1,3 +1,4 @@
+import asyncio
 import os
 import certifi
 import motor.motor_asyncio
@@ -62,23 +63,23 @@ def get_categories_collection():
 
 
 async def create_indexes():
-    """Create MongoDB indexes for performance."""
+    """Create MongoDB indexes for performance concurrently."""
     products = get_products_collection()
-    await products.create_index("slug", unique=True)
-    await products.create_index("category")
-    await products.create_index("featured")
-    await products.create_index("available")
-
     categories = get_categories_collection()
-    await categories.create_index("slug", unique=True)
-    await categories.create_index("name", unique=True)
-    await categories.create_index("displayOrder")
-    await categories.create_index("featuredOnHomepage")
-
     appointments = get_appointments_collection()
-    await appointments.create_index("status")
-    await appointments.create_index("city")
-    await appointments.create_index("createdAt")
-
     admins = get_admins_collection()
-    await admins.create_index("username", unique=True)
+
+    await asyncio.gather(
+        products.create_index("slug", unique=True),
+        products.create_index("category"),
+        products.create_index("featured"),
+        products.create_index("available"),
+        categories.create_index("slug", unique=True),
+        categories.create_index("name", unique=True),
+        categories.create_index("displayOrder"),
+        categories.create_index("featuredOnHomepage"),
+        appointments.create_index("status"),
+        appointments.create_index("city"),
+        appointments.create_index("createdAt"),
+        admins.create_index("username", unique=True),
+    )

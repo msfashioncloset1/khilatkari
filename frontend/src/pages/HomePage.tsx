@@ -185,7 +185,7 @@ const INITIAL_CATEGORIES: Category[] = [
     id: "cat-kamdani",
     name: "Kamdani",
     slug: "kamdani",
-    coverImage: "/images/models/model-4.jpg",
+    coverImage: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391539/ms_fashions/screenshot_20251105_170703_instagram-5cad1d6113.jpg",
     description: "Shimmering metal thread work",
     homepageDescription: "Shimmering metal thread work",
     imagePosition: { zoom: 1.0, posX: 50.0, posY: 25.0 },
@@ -198,7 +198,7 @@ const INITIAL_CATEGORIES: Category[] = [
     id: "cat-gota-mukesh",
     name: "Gota & Mukesh",
     slug: "gota-mukesh",
-    coverImage: "/images/models/model-6.jpg",
+    coverImage: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391548/ms_fashions/screenshot_20251105_170746_instagram-e0b502e398.jpg",
     description: "Ornate gold ribbon embellishment",
     homepageDescription: "Ornate gold ribbon embellishment",
     imagePosition: { zoom: 1.0, posX: 50.0, posY: 0.0 },
@@ -211,7 +211,7 @@ const INITIAL_CATEGORIES: Category[] = [
     id: "cat-bridal-wear",
     name: "Bridal Wear",
     slug: "bridal-wear",
-    coverImage: "/images/models/model-9.jpg",
+    coverImage: "https://res.cloudinary.com/iv29blwq/image/upload/v1792263621/ms_fashions/models/model-09-screenshot_20260719_141613_instagram.jpg",
     description: "Bespoke bridal ensembles",
     homepageDescription: "Bespoke bridal ensembles",
     imagePosition: { zoom: 1.0, posX: 50.0, posY: 0.0 },
@@ -279,6 +279,8 @@ function getCachedInitialProducts(): Product[] {
 
 export default function HomePage() {
   const [heroIdx, setHeroIdx] = useState(0);
+  const [initialHeroReady, setInitialHeroReady] = useState(false);
+  const [mountedHeroSlides, setMountedHeroSlides] = useState<number[]>([0]);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>(getCachedInitialProducts);
@@ -355,6 +357,39 @@ export default function HomePage() {
   }, [validHeroSlides.length]);
 
   const safeHeroIdx = validHeroSlides.length > 0 ? heroIdx % validHeroSlides.length : 0;
+  const nextHeroIdx = validHeroSlides.length > 1 ? (safeHeroIdx + 1) % validHeroSlides.length : safeHeroIdx;
+
+  // Enable next-slide preloading after the initial page load or active hero image load
+  useEffect(() => {
+    if (initialHeroReady) return;
+    if (typeof window !== "undefined" && document.readyState === "complete") {
+      const t = setTimeout(() => setInitialHeroReady(true), 300);
+      return () => clearTimeout(t);
+    }
+    const onLoad = () => setInitialHeroReady(true);
+    window.addEventListener("load", onLoad, { once: true });
+    const fallbackTimer = setTimeout(() => setInitialHeroReady(true), 2500);
+    return () => {
+      window.removeEventListener("load", onLoad);
+      clearTimeout(fallbackTimer);
+    };
+  }, [initialHeroReady]);
+
+  // Track which hero image slides have been mounted to preserve smooth crossfade transitions
+  useEffect(() => {
+    setMountedHeroSlides((prev) => {
+      const next = prev.includes(safeHeroIdx) ? prev : [...prev, safeHeroIdx];
+      if (
+        initialHeroReady &&
+        validHeroSlides.length > 1 &&
+        validHeroSlides[nextHeroIdx]?.mediaType !== "video" &&
+        !next.includes(nextHeroIdx)
+      ) {
+        return [...next, nextHeroIdx];
+      }
+      return next;
+    });
+  }, [safeHeroIdx, nextHeroIdx, initialHeroReady, validHeroSlides]);
 
   // Touch swipe gesture handlers for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -411,56 +446,70 @@ export default function HomePage() {
             onTouchEnd={handleTouchEnd}
           >
             {/* Background images or videos */}
-            {validHeroSlides.map((slide, i) => (
-              <div
-                key={slide.id || slide.imageUrl || i}
-                className={`absolute inset-0 transition-opacity duration-1000 ${
-                  i === safeHeroIdx ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
-              >
-                {slide.mediaType === "video" && slide.videoUrl ? (
-                  i === safeHeroIdx ? (
-                    <video
-                      src={getMediaUrl(slide.videoUrl)}
-                      poster={slide.posterUrl ? getMediaUrl(slide.posterUrl) : undefined}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
+            {validHeroSlides.map((slide, i) => {
+              const isActive = i === safeHeroIdx;
+              const shouldMountImage =
+                isActive ||
+                mountedHeroSlides.includes(i) ||
+                (initialHeroReady && i === nextHeroIdx && slide.mediaType !== "video");
+              const videoPosterSrc = slide.posterUrl || slide.imageUrl;
+
+              return (
+                <div
+                  key={slide.id || slide.imageUrl || i}
+                  className={`absolute inset-0 transition-opacity duration-1000 ${
+                    isActive ? "opacity-100" : "opacity-0 pointer-events-none"
+                  }`}
+                >
+                  {slide.mediaType === "video" && slide.videoUrl ? (
+                    isActive ? (
+                      <video
+                        src={getMediaUrl(slide.videoUrl)}
+                        poster={videoPosterSrc ? getMediaUrl(videoPosterSrc, 1200) : undefined}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        style={{
+                          objectFit: "cover",
+                          objectPosition: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
+                          transform: `scale(${slide.zoom ?? 1.0})`,
+                          transformOrigin: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
+                        }}
+                        className="w-full h-full"
+                      />
+                    ) : null
+                  ) : shouldMountImage ? (
+                    <img
+                      src={getMediaUrl(slide.imageUrl, 1200)}
+                      alt={slide.title || "KhilatKari luxury handcrafted collection"}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "low"}
+                      decoding="async"
+                      onLoad={() => {
+                        if (i === 0 && !initialHeroReady) {
+                          setInitialHeroReady(true);
+                        }
+                      }}
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (!target.src.endsWith("/images/placeholder.jpg")) {
+                          target.src = "/images/placeholder.jpg";
+                        }
+                      }}
                       style={{
                         objectFit: "cover",
                         objectPosition: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
                         transform: `scale(${slide.zoom ?? 1.0})`,
                         transformOrigin: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
                       }}
-                      className="w-full h-full"
+                      className="w-full h-full text-transparent"
                     />
-                  ) : null
-                ) : (
-                  <img
-                    src={getMediaUrl(slide.imageUrl, 1400)}
-                    alt={slide.title || "KhilatKari luxury handcrafted collection"}
-                    loading={i === 0 ? "eager" : "lazy"}
-                    fetchPriority={i === 0 ? "high" : "auto"}
-                    decoding="async"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (!target.src.endsWith("/images/placeholder.jpg")) {
-                        target.src = "/images/placeholder.jpg";
-                      }
-                    }}
-                    style={{
-                      objectFit: "cover",
-                      objectPosition: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
-                      transform: `scale(${slide.zoom ?? 1.0})`,
-                      transformOrigin: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
-                    }}
-                    className="w-full h-full text-transparent"
-                  />
-                )}
-              </div>
-            ))}
+                  ) : null}
+                </div>
+              );
+            })}
 
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-r from-[#1C1814]/85 via-[#1C1814]/45 to-transparent" />
@@ -601,9 +650,10 @@ export default function HomePage() {
                     <div className="relative overflow-hidden aspect-[3/4] bg-[#F2EDE6]">
                       {hasCover ? (
                         <img
-                          src={getMediaUrl(col.coverImage)}
+                          src={getMediaUrl(col.coverImage, 600)}
                           alt={col.name}
                           loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             const target = e.currentTarget;
                             if (!target.src.endsWith("/images/placeholder.jpg")) {
@@ -716,11 +766,12 @@ export default function HomePage() {
               const hasImage = Boolean(exp?.imageUrl?.trim());
 
               if (hasVideo && exp?.videoUrl) {
+                const expPosterSrc = exp.posterUrl || exp.imageUrl;
                 return (
                   <div className="relative overflow-hidden aspect-[4/5] bg-[#F2EDE6]">
                     <video
                       src={getMediaUrl(exp.videoUrl)}
-                      poster={exp.posterUrl ? getMediaUrl(exp.posterUrl) : undefined}
+                      poster={expPosterSrc ? getMediaUrl(expPosterSrc, 800) : undefined}
                       autoPlay
                       muted
                       loop
@@ -743,9 +794,10 @@ export default function HomePage() {
                 return (
                   <div className="relative overflow-hidden aspect-[4/5] bg-[#F2EDE6]">
                     <img
-                      src={getMediaUrl(exp.imageUrl)}
+                      src={getMediaUrl(exp.imageUrl, 800)}
                       alt={exp.title || "Private appointment experience"}
                       loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         const target = e.currentTarget;
                         if (!target.src.endsWith("/images/placeholder.jpg")) {
@@ -862,9 +914,10 @@ export default function HomePage() {
                   className="w-56 sm:w-64 md:w-auto md:flex-1 flex-shrink-0 snap-center overflow-hidden relative group"
                 >
                   <img
-                    src={getMediaUrl(item.imageUrl)}
+                    src={getMediaUrl(item.imageUrl, 600)}
                     alt={item.title || "KhilatKari handcrafted collection"}
                     loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       const target = e.currentTarget;
                       if (!target.src.endsWith("/images/placeholder.jpg")) {

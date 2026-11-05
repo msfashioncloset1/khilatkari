@@ -110,8 +110,9 @@ export default function AdminLoginPage() {
                 src="/images/logo-circle.png"
                 alt="KhilatKari"
                 className="w-full h-full object-cover object-center"
-                width="1024"
-                height="1024"
+                width="192"
+                height="192"
+                decoding="async"
               />
             </picture>
           </div>
