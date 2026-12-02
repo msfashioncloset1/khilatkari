@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 import { CATEGORIES } from "../data/constants";
 import { productsService } from "../services/products";
@@ -80,6 +80,12 @@ export default function CollectionsPage() {
   }, []);
 
   const [searchInput, setSearchInput] = useState(search);
+  const [prevSearch, setPrevSearch] = useState(search);
+
+  if (search !== prevSearch) {
+    setPrevSearch(search);
+    setSearchInput(search);
+  }
 
   useEffect(() => {
     const queryParams = {
@@ -278,12 +284,12 @@ export default function CollectionsPage() {
               <p className="text-xs uppercase tracking-[0.15em] text-[#C9A96E] font-semibold mb-1">Private Viewing Available</p>
               <p className="text-xs sm:text-sm text-[#D4C8BC]">Interested in a piece? We bring it to your home.</p>
             </div>
-            <a
-              href="/appointments"
+            <Link
+              to="/appointments"
               className="btn-gold btn-sm whitespace-nowrap flex-shrink-0 w-full sm:w-auto text-center"
             >
               Book a Private Appointment
-            </a>
+            </Link>
           </div>
         )}
 
@@ -302,9 +308,12 @@ export default function CollectionsPage() {
                 {[...Array(pages)].map((_, i) => (
                   <button
                     key={i}
+                    type="button"
                     id={`page-btn-${i + 1}`}
                     onClick={() => setSearchParams((p) => { p.set("page", String(i + 1)); return p; })}
-                    className={`w-9 h-9 text-sm border transition-all ${
+                    aria-label={`Page ${i + 1}`}
+                    aria-current={page === i + 1 ? "page" : undefined}
+                    className={`w-9 h-9 text-sm border transition-all cursor-pointer ${
                       page === i + 1
                         ? "bg-[#1C1814] text-white border-[#1C1814]"
                         : "border-[#E0D8CE] text-[#6B5B4E] hover:border-[#1C1814]"

@@ -5,7 +5,7 @@ import { CATEGORIES } from "../../data/constants";
 import { productsService } from "../../services/products";
 import { categoriesService } from "../../services/categories";
 import type { Product, PriceDisplayMode, ProductAvailability } from "../../types";
-import { getMediaUrl } from "../../utils/media";
+import { getMediaUrl, handleMediaImageError } from "../../utils/media";
 import { MODEL_CATALOG } from "../../data/models";
 
 export default function AddEditProductPage() {
@@ -716,8 +716,11 @@ export default function AddEditProductPage() {
                       }`}
                     >
                       <img
-                        src={getMediaUrl(img)}
+                        src={getMediaUrl(img, 480)}
                         alt={`Product photo ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => handleMediaImageError(e, img)}
                         className="w-full h-full object-cover object-top pointer-events-none"
                       />
 
@@ -1203,10 +1206,12 @@ export default function AddEditProductPage() {
                     title={`Model #${model.number} (${model.cleanStem})`}
                   >
                     <img
-                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl)}
+                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl, 160)}
                       alt={`Model ${model.number}`}
                       className="w-full h-full object-cover object-top"
                       loading="lazy"
+                      decoding="async"
+                      onError={(e) => handleMediaImageError(e, model.localUrl)}
                     />
                     <span className={`absolute bottom-1 right-1 text-[0.6rem] px-1 rounded-xs font-semibold ${
                       isAttached ? "bg-emerald-600 text-white" : "bg-black/75 text-white"

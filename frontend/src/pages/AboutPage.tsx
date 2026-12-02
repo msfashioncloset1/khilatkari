@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, HeartHandshake, ShieldCheck, Gem } from "lucide-react";
 import { BRAND, WHATSAPP_URL, CITIES } from "../data/constants";
 import { homepageService, type AboutPageConfig, type ImagePositionConfig } from "../services/homepage";
-import { getMediaUrl } from "../utils/media";
+import { getResponsiveImageProps, handleMediaImageError } from "../utils/media";
 
 const STORAGE_KEY_CONTENT = "khilatkari_cached_homepage_content";
 
@@ -112,17 +112,12 @@ function CollageImg({
   const zoom = slot?.zoom ?? 1.0;
   return (
     <img
-      src={getMediaUrl(src, 600)}
+      {...getResponsiveImageProps(src, "collage")}
       alt={alt}
       className={className}
       loading="lazy"
       decoding="async"
-      onError={(e) => {
-        const target = e.currentTarget;
-        if (!target.src.endsWith("/images/placeholder.jpg")) {
-          target.src = "/images/placeholder.jpg";
-        }
-      }}
+      onError={(e) => handleMediaImageError(e, src)}
       style={{
         objectFit: "cover",
         objectPosition: `${posX}% ${posY}%`,

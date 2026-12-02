@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Product } from "../../types";
 import { formatPrice } from "../../utils/format";
-import { getMediaUrl } from "../../utils/media";
+import { getResponsiveImageProps, handleMediaImageError } from "../../utils/media";
 import { prefetchRoute } from "../../utils/routePrefetch";
 
 interface ProductCardProps {
@@ -16,7 +16,8 @@ const AVAILABILITY_STYLES: Record<string, string> = {
 };
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const mainImage = getMediaUrl(product.images?.[0], 600);
+  const rawMainImage = product.images?.[0];
+  const imgProps = getResponsiveImageProps(rawMainImage, "card");
   const availabilityLabel = product.availability && product.availability !== "Available"
     ? product.availability
     : null;
@@ -27,22 +28,19 @@ export default function ProductCard({ product }: ProductCardProps) {
         to={`/products/${product.slug}`}
         onMouseEnter={() => prefetchRoute(`/products/${product.slug}`)}
         onTouchStart={() => prefetchRoute(`/products/${product.slug}`)}
-        className="block h-full flex flex-col justify-between"
+        className="h-full flex flex-col justify-between"
       >
         {/* Image Container */}
         <div className="relative overflow-hidden bg-[#F2EDE6]">
           <img
-            src={mainImage}
+            {...imgProps}
             alt={product.name}
             className="product-card-image"
             loading="lazy"
             decoding="async"
-            onError={(e) => {
-              const target = e.currentTarget;
-              if (!target.src.endsWith("/images/placeholder.jpg")) {
-                target.src = "/images/placeholder.jpg";
-              }
-            }}
+            width={480}
+            height={640}
+            onError={(e) => handleMediaImageError(e, rawMainImage)}
           />
 
           {/* Badges container — neatly spaced to never collide */}

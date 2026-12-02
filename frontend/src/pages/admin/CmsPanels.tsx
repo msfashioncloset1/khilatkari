@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { productsService } from "../../services/products";
 import { homepageService } from "../../services/homepage";
-import { getMediaUrl } from "../../utils/media";
+import { getMediaUrl, handleMediaImageError } from "../../utils/media";
 import type { HomepageContentConfig, ImagePositionConfig } from "../../services/homepage";
 import { MODEL_CATALOG } from "../../data/models";
 
@@ -97,8 +97,11 @@ function ImageSlotEditor({
       <div className={`relative overflow-hidden bg-[#F2EDE6] border border-[#E0D8CE] ${aspectClass} w-full`}>
         {current.imageUrl || defaultSrc ? (
           <img
-            src={getMediaUrl(current.imageUrl || defaultSrc)}
+            key={current.imageUrl || defaultSrc}
+            src={getMediaUrl(current.imageUrl || defaultSrc, 480)}
             alt={label}
+            decoding="async"
+            onError={(e) => handleMediaImageError(e, current.imageUrl || defaultSrc)}
             className="w-full h-full"
             style={{
               objectFit: "cover",
@@ -239,10 +242,12 @@ function ImageSlotEditor({
                     title={`Model #${model.number} (${model.cleanStem})`}
                   >
                     <img
-                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl)}
+                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl, 160)}
                       alt={`Model ${model.number}`}
                       className="w-full h-full object-cover object-top"
                       loading="lazy"
+                      decoding="async"
+                      onError={(e) => handleMediaImageError(e, model.localUrl)}
                     />
                     <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[0.6rem] px-1 rounded-xs">
                       #{model.number}

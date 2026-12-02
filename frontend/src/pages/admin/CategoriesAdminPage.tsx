@@ -30,7 +30,7 @@ import {
 import { categoriesService } from "../../services/categories";
 import { productsService } from "../../services/products";
 import type { Category, ImageFramingConfig } from "../../types";
-import { getMediaUrl } from "../../utils/media";
+import { getMediaUrl, handleMediaImageError } from "../../utils/media";
 import { MODEL_CATALOG } from "../../data/models";
 
 export default function CategoriesAdminPage() {
@@ -461,8 +461,11 @@ export default function CategoriesAdminPage() {
                     <td className="py-3.5 px-4 w-20">
                       <div className="relative w-14 h-18 bg-[#F2EDE6] border border-[#E0D8CE] overflow-hidden">
                         <img
-                          src={getMediaUrl(cat.coverImage || "/images/models/model-1.jpg")}
+                          src={getMediaUrl(cat.coverImage || "/images/models/model-1.jpg", 160)}
                           alt={cat.name}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => handleMediaImageError(e, cat.coverImage || "/images/models/model-1.jpg")}
                           className="w-full h-full object-cover"
                           style={{
                             objectPosition: `${cat.imagePosition?.posX ?? 50}% ${cat.imagePosition?.posY ?? 0}%`,
@@ -809,8 +812,11 @@ export default function CategoriesAdminPage() {
                   {/* Visual Preview */}
                   <div className="relative overflow-hidden aspect-[3/4] bg-[#F2EDE6] border border-[#E0D8CE]">
                     <img
-                      src={getMediaUrl(formCoverImage)}
+                      key={formCoverImage}
+                      src={getMediaUrl(formCoverImage, 480)}
                       alt="Cover Preview"
+                      decoding="async"
+                      onError={(e) => handleMediaImageError(e, formCoverImage)}
                       className="w-full h-full object-cover transition-transform"
                       style={{
                         objectPosition: `${formFraming.posX}% ${formFraming.posY}%`,
@@ -979,10 +985,12 @@ export default function CategoriesAdminPage() {
                     title={`Model #${model.number} (${model.cleanStem})`}
                   >
                     <img
-                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl)}
+                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl, 160)}
                       alt={`Model ${model.number}`}
                       className="w-full h-full object-cover"
                       loading="lazy"
+                      decoding="async"
+                      onError={(e) => handleMediaImageError(e, model.localUrl)}
                     />
                     <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[0.6rem] px-1 rounded-xs">
                       #{model.number}
