@@ -5,7 +5,12 @@ import { BRAND, CITIES, APPOINTMENT_PROCESS, WHATSAPP_URL } from "../data/consta
 import { productsService } from "../services/products";
 import { homepageService, type HomepageContentConfig } from "../services/homepage";
 import { categoriesService } from "../services/categories";
-import { getMediaUrl, sanitizeLinkUrl } from "../utils/media";
+import {
+  getMediaUrl,
+  getResponsiveImageProps,
+  handleMediaImageError,
+  sanitizeLinkUrl,
+} from "../utils/media";
 import type { Product, Category } from "../types";
 import ProductCard from "../components/product/ProductCard";
 
@@ -18,8 +23,8 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
       zoom: 1.0,
       posX: 51.0,
       posY: 32.0,
-      title: "Handcrafted Luxury",
-      subtitle: "Bespoke traditional wear tailored for private viewings.",
+      title: "The Art of Golden Mukesh",
+      subtitle: "A bridal-inspired statement in pure chiffon, adorned with intricate golden button Mukesh craftsmanship for an effortlessly regal look",
     },
     {
       id: "hero-1789712848753",
@@ -28,18 +33,18 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
       zoom: 1.0,
       posX: 49.0,
       posY: 26.0,
-      title: "Handcrafted Luxury",
-      subtitle: "Bespoke traditional wear tailored for private viewings.",
+      title: "Six Months of Artistry. A Lifetime of Elegance.",
+      subtitle: "An exquisite antique-metal Mukesh saree, brought to life through painstaking handcraftsmanship and intricate detailing that celebrates the beauty of true luxury.",
     },
     {
       id: "hero-1789712878469",
       mediaType: "image",
       imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792347495/ms_fashions/models/model-34-whatsapp-image-2026-09-16-at-10-21-11-pm.jpg",
       zoom: 1.0,
-      posX: 13.0,
-      posY: 8.0,
-      title: "Handcrafted Luxury",
-      subtitle: "Bespoke traditional wear tailored for private viewings.",
+      posX: 12.0,
+      posY: 18.0,
+      title: "Silver Elegance, Woven by Hand",
+      subtitle: "Delicate silver Mukesh embellishments meet the graceful flow of pure chiffon in a creation that reflects the precision, patience, and beauty of traditional artistry.",
     },
     {
       id: "hero-1789712921393",
@@ -48,29 +53,29 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
       zoom: 1.0,
       posX: 50.0,
       posY: 41.0,
-      title: "Handcrafted Luxury",
-      subtitle: "Bespoke traditional wear tailored for private viewings.",
+      title: "Luxury Is in Every Detail",
+      subtitle: "Every delicate embellishment begins with a skilled hand, transforming fabric into a work of art through patience, precision, and generations of traditional craftsmanship.",
     },
     {
       id: "hero-1789712934249",
       mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391598/ms_fashions/screenshot_20260719_141656_instagram-94ed529f31.jpg",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792263631/ms_fashions/models/model-15-screenshot_20260719_141656_instagram.jpg",
       zoom: 1.0,
-      posX: 46.0,
-      posY: 33.0,
-      title: "Handcrafted Luxury",
-      subtitle: "Bespoke traditional wear tailored for private viewings.",
+      posX: 22.0,
+      posY: 27.0,
+      title: "Gold Mukesh That Commands Attention— Banarasi-Inspired",
+      subtitle: "A striking Banarasi-inspired saree featuring rich golden button Mukesh detailing, designed to make a statement through texture, traditional artistry, and unmistakable elegance.",
     },
     {
       id: "hero-1789712953593",
       mediaType: "video",
-      imageUrl: "",
-      videoUrl: "https://res.cloudinary.com/iv29blwq/video/upload/v1791391696/ms_fashions/ssstik-io_1785751034820--1-fac8907bf7.mp4",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391545/ms_fashions/screenshot_20251105_170734_instagram--1-6039ee1c22.jpg",
+      videoUrl: "https://res.cloudinary.com/iv29blwq/video/upload/v1792310808/ms_fashions/video-mp4-54efd01ef0.mp4",
       zoom: 1.0,
       posX: 25.0,
-      posY: 21.0,
-      title: "Handcrafted Luxury",
-      subtitle: "Bespoke traditional wear tailored for private viewings.",
+      posY: 47.0,
+      title: "The Mukesh Craft",
+      subtitle: "Watch skilled hands bring Mukesh to life, one intricate detail at a time. A tribute to the dedication and craftsmanship woven into every exceptional creation.",
     },
   ],
   experienceImage: {
@@ -85,21 +90,21 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
   galleryStrip: [
     {
       id: "gallery-1789732793005",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391579/ms_fashions/screenshot_20260719_141645_instagram-f7a18b75f2.jpg",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391885/ms_fashions/whatsapp-image-2026-09-16-at-10-21-12-pm-4549249982.jpg",
       zoom: 1.0,
       posX: 53.0,
       posY: 42.0,
     },
     {
       id: "gallery-1789732826548",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391554/ms_fashions/screenshot_20251105_171122_instagram-f828f56279.jpg",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391549/ms_fashions/screenshot_20251105_171122_instagram-106ddd60c0.jpg",
       zoom: 1.0,
       posX: 50.0,
       posY: 20.0,
     },
     {
       id: "gallery-1789732846203",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391879/ms_fashions/whatsapp-image-2026-09-16-at-10-21-12-pm-21017d0257.jpg",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792347496/ms_fashions/models/model-35-whatsapp-image-2026-09-16-at-10-21-12-pm-1.jpg",
       zoom: 1.0,
       posX: 49.0,
       posY: 40.0,
@@ -113,7 +118,7 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
     },
     {
       id: "gallery-1789732984183",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391877/ms_fashions/whatsapp-image-2026-09-16-at-10-21-11-pm-f93ff7366b.jpg",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391871/ms_fashions/whatsapp-image-2026-09-15-at-4-36-35-pm-f0d69c848a.jpg",
       zoom: 1.0,
       posX: 50.0,
       posY: 20.0,
@@ -123,7 +128,7 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
     backgroundImage: {
       id: "stmt-bg",
       mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391888/ms_fashions/whatsapp-image-2026-09-16-at-10-21-12-pm-76fdca365d.jpg",
+      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792939175/ms_fashions/whatsapp-image-2026-09-16-at-10-21-12-pm-8a835a5018.jpg",
       zoom: 1.0,
       posX: 50.0,
       posY: 9.0,
@@ -278,9 +283,15 @@ function getCachedInitialProducts(): Product[] {
 }
 
 export default function HomePage() {
-  const [heroIdx, setHeroIdx] = useState(0);
-  const [initialHeroReady, setInitialHeroReady] = useState(false);
-  const [mountedHeroSlides, setMountedHeroSlides] = useState<number[]>([0]);
+  const [heroSlide, setHeroSlide] = useState<{ idx: number; prevIdx: number | null }>({
+    idx: 0,
+    prevIdx: null,
+  });
+  const [heroPrimaryLoaded, setHeroPrimaryLoaded] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>(getCachedInitialProducts);
@@ -341,55 +352,63 @@ export default function HomePage() {
       });
   }, []);
 
+  // Respect user's reduced-motion preference for hero auto-advance
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
   // Filter hero slides to only those with configured visual media
   const rawHeroSlides = homepageContent?.heroSlides || [];
   const validHeroSlides = rawHeroSlides.filter(
     (slide) => Boolean(slide.imageUrl?.trim() || slide.videoUrl?.trim())
   );
 
-  // Auto-advance hero image if more than 1 valid slide
+  const safeHeroIdx = validHeroSlides.length > 0 ? heroSlide.idx % validHeroSlides.length : 0;
+  const prevHeroIdx = heroSlide.prevIdx;
+  const upcomingSlideIdx =
+    validHeroSlides.length > 1 ? (safeHeroIdx + 1) % validHeroSlides.length : -1;
+  const upcomingIsImage =
+    upcomingSlideIdx >= 0 && validHeroSlides[upcomingSlideIdx]?.mediaType !== "video";
+
+  // Fallback timer so next-slide preloading activates even if Slide 0 loads slowly or is a video
   useEffect(() => {
+    if (heroPrimaryLoaded) return;
+    const t = setTimeout(() => setHeroPrimaryLoaded(true), 2500);
+    return () => clearTimeout(t);
+  }, [heroPrimaryLoaded]);
+
+  const selectSlide = (nextIdx: number) => {
     if (validHeroSlides.length <= 1) return;
+    setHeroSlide((prev) => {
+      const current = prev.idx % validHeroSlides.length;
+      const normalized =
+        ((nextIdx % validHeroSlides.length) + validHeroSlides.length) % validHeroSlides.length;
+      if (normalized === current) return prev;
+      return { idx: normalized, prevIdx: current };
+    });
+  };
+
+  // Auto-advance hero image if more than 1 valid slide (respects reduced motion)
+  useEffect(() => {
+    if (validHeroSlides.length <= 1 || prefersReducedMotion) return;
     const timer = setInterval(() => {
-      setHeroIdx((i) => (i + 1) % validHeroSlides.length);
+      setHeroSlide((prev) => {
+        const current = prev.idx % validHeroSlides.length;
+        return {
+          idx: (current + 1) % validHeroSlides.length,
+          prevIdx: current,
+        };
+      });
     }, 6000);
     return () => clearInterval(timer);
-  }, [validHeroSlides.length]);
+  }, [validHeroSlides.length, prefersReducedMotion]);
 
-  const safeHeroIdx = validHeroSlides.length > 0 ? heroIdx % validHeroSlides.length : 0;
-  const nextHeroIdx = validHeroSlides.length > 1 ? (safeHeroIdx + 1) % validHeroSlides.length : safeHeroIdx;
-
-  // Enable next-slide preloading after the initial page load or active hero image load
-  useEffect(() => {
-    if (initialHeroReady) return;
-    if (typeof window !== "undefined" && document.readyState === "complete") {
-      const t = setTimeout(() => setInitialHeroReady(true), 300);
-      return () => clearTimeout(t);
-    }
-    const onLoad = () => setInitialHeroReady(true);
-    window.addEventListener("load", onLoad, { once: true });
-    const fallbackTimer = setTimeout(() => setInitialHeroReady(true), 2500);
-    return () => {
-      window.removeEventListener("load", onLoad);
-      clearTimeout(fallbackTimer);
-    };
-  }, [initialHeroReady]);
-
-  // Track which hero image slides have been mounted to preserve smooth crossfade transitions
-  useEffect(() => {
-    setMountedHeroSlides((prev) => {
-      const next = prev.includes(safeHeroIdx) ? prev : [...prev, safeHeroIdx];
-      if (
-        initialHeroReady &&
-        validHeroSlides.length > 1 &&
-        validHeroSlides[nextHeroIdx]?.mediaType !== "video" &&
-        !next.includes(nextHeroIdx)
-      ) {
-        return [...next, nextHeroIdx];
-      }
-      return next;
-    });
-  }, [safeHeroIdx, nextHeroIdx, initialHeroReady, validHeroSlides]);
+  const goToPrevSlide = () => selectSlide(safeHeroIdx - 1);
+  const goToNextSlide = () => selectSlide(safeHeroIdx + 1);
 
   // Touch swipe gesture handlers for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -404,10 +423,10 @@ export default function HomePage() {
     const distance = touchStart - touchEnd;
     if (distance > 45 && validHeroSlides.length > 1) {
       // Swiped left -> next slide
-      setHeroIdx((i) => (i + 1) % validHeroSlides.length);
+      goToNextSlide();
     } else if (distance < -45 && validHeroSlides.length > 1) {
       // Swiped right -> prev slide
-      setHeroIdx((i) => (i - 1 + validHeroSlides.length) % validHeroSlides.length);
+      goToPrevSlide();
     }
   };
 
@@ -439,24 +458,28 @@ export default function HomePage() {
 
         return (
           <section
-            className="relative min-h-[500px] sm:min-h-[520px] md:min-h-[560px] h-auto sm:h-[75vh] md:h-[82vh] max-h-none sm:max-h-[740px] overflow-hidden pt-16 sm:pt-0"
+            className="relative bg-[#1C1814] min-h-[500px] sm:min-h-[520px] md:min-h-[560px] h-auto sm:h-[75vh] md:h-[82vh] max-h-none sm:max-h-[740px] overflow-hidden flex items-center"
             id="hero"
+            aria-roledescription="carousel"
+            aria-label="Featured collections showcase"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            {/* Background images or videos */}
+            {/* Background images or videos — only active, outgoing, and next-ready slides mount */}
             {validHeroSlides.map((slide, i) => {
               const isActive = i === safeHeroIdx;
-              const shouldMountImage =
-                isActive ||
-                mountedHeroSlides.includes(i) ||
-                (initialHeroReady && i === nextHeroIdx && slide.mediaType !== "video");
-              const videoPosterSrc = slide.posterUrl || slide.imageUrl;
+              const isPrevious = prevHeroIdx !== null && i === prevHeroIdx;
+              const isUpcomingReady = heroPrimaryLoaded && upcomingIsImage && i === upcomingSlideIdx;
+              const shouldMount = isActive || isPrevious || isUpcomingReady;
+              if (!shouldMount) return null;
+
+              const posterSource = slide.posterUrl || slide.imageUrl;
 
               return (
                 <div
                   key={slide.id || slide.imageUrl || i}
+                  aria-hidden={!isActive}
                   className={`absolute inset-0 transition-opacity duration-1000 ${
                     isActive ? "opacity-100" : "opacity-0 pointer-events-none"
                   }`}
@@ -465,8 +488,8 @@ export default function HomePage() {
                     isActive ? (
                       <video
                         src={getMediaUrl(slide.videoUrl)}
-                        poster={videoPosterSrc ? getMediaUrl(videoPosterSrc, 1200) : undefined}
-                        autoPlay
+                        poster={posterSource ? getMediaUrl(posterSource, 1200) : undefined}
+                        autoPlay={!prefersReducedMotion}
                         muted
                         loop
                         playsInline
@@ -480,23 +503,19 @@ export default function HomePage() {
                         className="w-full h-full"
                       />
                     ) : null
-                  ) : shouldMountImage ? (
+                  ) : (
                     <img
-                      src={getMediaUrl(slide.imageUrl, 1200)}
+                      {...getResponsiveImageProps(slide.imageUrl, "hero")}
                       alt={slide.title || "KhilatKari luxury handcrafted collection"}
-                      loading={i === 0 ? "eager" : "lazy"}
+                      loading="eager"
                       fetchPriority={i === 0 ? "high" : "low"}
                       decoding="async"
                       onLoad={() => {
-                        if (i === 0 && !initialHeroReady) {
-                          setInitialHeroReady(true);
-                        }
+                        if (i === 0) setHeroPrimaryLoaded(true);
                       }}
                       onError={(e) => {
-                        const target = e.currentTarget;
-                        if (!target.src.endsWith("/images/placeholder.jpg")) {
-                          target.src = "/images/placeholder.jpg";
-                        }
+                        handleMediaImageError(e, slide.imageUrl);
+                        if (i === 0) setHeroPrimaryLoaded(true);
                       }}
                       style={{
                         objectFit: "cover",
@@ -506,7 +525,7 @@ export default function HomePage() {
                       }}
                       className="w-full h-full text-transparent"
                     />
-                  ) : null}
+                  )}
                 </div>
               );
             })}
@@ -515,7 +534,7 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#1C1814]/85 via-[#1C1814]/45 to-transparent" />
 
             {/* Content */}
-            <div className="relative z-10 h-full container-main flex flex-col justify-center py-10 sm:py-0">
+            <div className="relative z-10 w-full container-main flex flex-col justify-center py-12 pb-16 sm:py-0">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-2 mb-2 sm:mb-3">
                   <p className="section-label text-[#C9A96E] tracking-[0.25em] text-[0.68rem] sm:text-xs">
@@ -566,18 +585,24 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Slide indicators */}
+            {/* Slide indicators with accessible touch targets */}
             {validHeroSlides.length > 1 && (
-              <div className="absolute bottom-5 sm:bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+              <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
                 {validHeroSlides.map((_, i) => (
                   <button
                     key={i}
-                    onClick={() => setHeroIdx(i)}
-                    className={`h-1 sm:h-0.5 transition-all duration-300 rounded-full ${
-                      i === safeHeroIdx ? "w-7 sm:w-8 bg-[#C9A96E]" : "w-3 sm:w-4 bg-white/40"
-                    }`}
-                    aria-label={`Slide ${i + 1}`}
-                  />
+                    type="button"
+                    onClick={() => selectSlide(i)}
+                    className="py-3 px-1 flex items-center justify-center cursor-pointer"
+                    aria-label={`Go to slide ${i + 1} of ${validHeroSlides.length}`}
+                    aria-current={i === safeHeroIdx ? "true" : undefined}
+                  >
+                    <span
+                      className={`block h-1 sm:h-0.5 transition-all duration-300 rounded-full ${
+                        i === safeHeroIdx ? "w-7 sm:w-8 bg-[#C9A96E]" : "w-3 sm:w-4 bg-white/40 hover:bg-white/70"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             )}
@@ -649,24 +674,26 @@ export default function HomePage() {
                   >
                     <div className="relative overflow-hidden aspect-[3/4] bg-[#F2EDE6]">
                       {hasCover ? (
-                        <img
-                          src={getMediaUrl(col.coverImage, 600)}
-                          alt={col.name}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => {
-                            const target = e.currentTarget;
-                            if (!target.src.endsWith("/images/placeholder.jpg")) {
-                              target.src = "/images/placeholder.jpg";
-                            }
-                          }}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          style={{
-                            objectPosition: `${framing?.posX ?? 50}% ${framing?.posY ?? 0}%`,
-                            transform: `scale(${framing?.zoom ?? 1.0})`,
-                            transformOrigin: `${framing?.posX ?? 50}% ${framing?.posY ?? 0}%`,
-                          }}
-                        />
+                        <div className="w-full h-full transition-transform duration-500 group-hover:scale-105">
+                          <img
+                            {...getResponsiveImageProps(col.coverImage, "category")}
+                            alt={col.name}
+                            loading="lazy"
+                            decoding="async"
+                            width={480}
+                            height={640}
+                            onError={(e) => handleMediaImageError(e, col.coverImage)}
+                            className="w-full h-full object-cover"
+                            style={{
+                              objectPosition: `${framing?.posX ?? 50}% ${framing?.posY ?? 0}%`,
+                              transform:
+                                framing?.zoom && framing.zoom !== 1.0
+                                  ? `scale(${framing.zoom})`
+                                  : undefined,
+                              transformOrigin: `${framing?.posX ?? 50}% ${framing?.posY ?? 0}%`,
+                            }}
+                          />
+                        </div>
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2D2319] to-[#1C1814] p-4 text-center">
                           <div className="w-10 h-10 rounded-full border border-[#C9A96E]/40 flex items-center justify-center text-[#C9A96E] mb-2 font-serif text-xs font-semibold">
@@ -772,7 +799,7 @@ export default function HomePage() {
                     <video
                       src={getMediaUrl(exp.videoUrl)}
                       poster={expPosterSrc ? getMediaUrl(expPosterSrc, 800) : undefined}
-                      autoPlay
+                      autoPlay={!prefersReducedMotion}
                       muted
                       loop
                       playsInline
@@ -794,16 +821,13 @@ export default function HomePage() {
                 return (
                   <div className="relative overflow-hidden aspect-[4/5] bg-[#F2EDE6]">
                     <img
-                      src={getMediaUrl(exp.imageUrl, 800)}
+                      {...getResponsiveImageProps(exp.imageUrl, "experience")}
                       alt={exp.title || "Private appointment experience"}
                       loading="lazy"
                       decoding="async"
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        if (!target.src.endsWith("/images/placeholder.jpg")) {
-                          target.src = "/images/placeholder.jpg";
-                        }
-                      }}
+                      width={640}
+                      height={800}
+                      onError={(e) => handleMediaImageError(e, exp.imageUrl)}
                       style={{
                         objectFit: "cover",
                         objectPosition: `${exp.posX ?? 50}% ${exp.posY ?? 15}%`,
@@ -913,25 +937,23 @@ export default function HomePage() {
                   key={item.id || i}
                   className="w-56 sm:w-64 md:w-auto md:flex-1 flex-shrink-0 snap-center overflow-hidden relative group"
                 >
-                  <img
-                    src={getMediaUrl(item.imageUrl, 600)}
-                    alt={item.title || "KhilatKari handcrafted collection"}
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (!target.src.endsWith("/images/placeholder.jpg")) {
-                        target.src = "/images/placeholder.jpg";
-                      }
-                    }}
-                    style={{
-                      objectFit: "cover",
-                      objectPosition: `${item.posX ?? 50}% ${item.posY ?? 15}%`,
-                      transform: `scale(${item.zoom ?? 1.0})`,
-                      transformOrigin: `${item.posX ?? 50}% ${item.posY ?? 15}%`,
-                    }}
-                    className="w-full h-full transition-transform duration-700 group-hover:scale-110"
-                  />
+                  <div className="w-full h-full transition-transform duration-700 group-hover:scale-110">
+                    <img
+                      {...getResponsiveImageProps(item.imageUrl, "gallery")}
+                      alt={item.title || "KhilatKari handcrafted collection"}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => handleMediaImageError(e, item.imageUrl)}
+                      style={{
+                        objectFit: "cover",
+                        objectPosition: `${item.posX ?? 50}% ${item.posY ?? 15}%`,
+                        transform:
+                          item.zoom && item.zoom !== 1.0 ? `scale(${item.zoom})` : undefined,
+                        transformOrigin: `${item.posX ?? 50}% ${item.posY ?? 15}%`,
+                      }}
+                      className="w-full h-full"
+                    />
+                  </div>
                   <div className="absolute inset-0 bg-[#1C1814]/20 group-hover:bg-[#1C1814]/0 transition-all duration-300 pointer-events-none" />
                 </div>
               ))}
@@ -1015,23 +1037,30 @@ export default function HomePage() {
         const btn2Text = stmt?.button2Text || "Chat on WhatsApp";
         const btn2Link = stmt?.button2Link || WHATSAPP_URL("Hello! I'd like to enquire about booking an appointment with KhilatKari.");
 
-        const bgStyle = hasBg
-          ? {
-              backgroundImage: `url('${getMediaUrl(bgUrl)}')`,
-              backgroundSize: "cover",
-              backgroundPosition: `${bgPosX}% ${bgPosY}%`,
-              transform: bgZoom !== 1.0 ? `scale(${bgZoom})` : undefined,
-            }
-          : undefined;
-
         return (
           <section
             className={`relative py-16 sm:py-24 md:py-36 overflow-hidden ${
-              hasBg ? "" : "bg-gradient-to-r from-[#1C1814] via-[#2A231C] to-[#1C1814] border-t border-[#C9A96E]/20"
+              hasBg ? "bg-[#1C1814]" : "bg-gradient-to-r from-[#1C1814] via-[#2A231C] to-[#1C1814] border-t border-[#C9A96E]/20"
             }`}
             id="final-cta"
-            style={bgStyle}
           >
+            {hasBg && (
+              <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <img
+                  {...getResponsiveImageProps(bgUrl, "statement")}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => handleMediaImageError(e, bgUrl)}
+                  className="w-full h-full object-cover"
+                  style={{
+                    objectPosition: `${bgPosX}% ${bgPosY}%`,
+                    transform: bgZoom !== 1.0 ? `scale(${bgZoom})` : undefined,
+                    transformOrigin: `${bgPosX}% ${bgPosY}%`,
+                  }}
+                />
+              </div>
+            )}
             <div className="absolute inset-0 bg-[#1C1814]/75" />
             <div className="relative z-10 container-main text-center">
               <p className="section-label text-[#C9A96E] mb-4">Begin Your Journey</p>

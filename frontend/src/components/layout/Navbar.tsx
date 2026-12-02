@@ -12,13 +12,22 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (menuOpen) {
@@ -79,7 +88,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-8 shrink-0">
+            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8 shrink-0">
               {NAV_LINKS.map((link) => (
                 <NavLink
                   key={link.href}
@@ -138,10 +147,13 @@ export default function Navbar() {
 
               {/* Mobile menu toggle */}
               <button
+                type="button"
                 id="mobile-menu-toggle"
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 text-[#1C1814] flex items-center justify-center cursor-pointer shrink-0"
-                aria-label="Toggle menu"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
               >
                 {menuOpen ? <X size={22} /> : <Menu size={22} />}
               </button>
@@ -153,8 +165,11 @@ export default function Navbar() {
       {/* Mobile Menu Overlay */}
       {menuOpen && (
         <div
-          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-[#FAF8F5] overflow-y-auto flex flex-col justify-between p-6 sm:p-8 animate-fade-up"
+          className="fixed inset-x-0 top-16 md:top-20 bottom-0 z-40 bg-[#FAF8F5] overflow-y-auto flex flex-col justify-between p-6 sm:p-8 animate-fade-up"
           id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
         >
           <div className="flex flex-col gap-1">
             <p className="text-[0.65rem] tracking-[0.2em] uppercase text-[#9B8B7E] font-medium mb-2">

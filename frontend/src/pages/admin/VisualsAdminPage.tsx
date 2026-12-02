@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { homepageService, type HomepageContentConfig, type ImagePositionConfig } from "../../services/homepage";
 import { productsService } from "../../services/products";
-import { getMediaUrl } from "../../utils/media";
+import { getMediaUrl, handleMediaImageError } from "../../utils/media";
 import { StatementCTAPanel, AboutPagePanel, CollectionsPagePanel } from "./CmsPanels";
 import { MODEL_CATALOG } from "../../data/models";
 
@@ -240,11 +240,17 @@ export default function VisualsAdminPage() {
           const slides = [...copy.heroSlides];
           const currentSlide = slides[activeSlideIdx] || slides[0];
           if (currentSlide) {
-            slides[activeSlideIdx] = { ...currentSlide, imageUrl: urls[0], mediaType: "image" };
+            const isVideoSlide = currentSlide.mediaType === "video";
+            slides[activeSlideIdx] = isVideoSlide
+              ? { ...currentSlide, imageUrl: urls[0], posterUrl: urls[0], mediaType: "video" }
+              : { ...currentSlide, imageUrl: urls[0], mediaType: "image" };
             copy.heroSlides = slides;
           }
         } else if (activeTab === "experience") {
-          copy.experienceImage = { ...copy.experienceImage, imageUrl: urls[0], mediaType: "image" };
+          const isVideoExp = copy.experienceImage.mediaType === "video";
+          copy.experienceImage = isVideoExp
+            ? { ...copy.experienceImage, imageUrl: urls[0], posterUrl: urls[0], mediaType: "video" }
+            : { ...copy.experienceImage, imageUrl: urls[0], mediaType: "image" };
         } else if (activeTab === "gallery") {
           const strip = [...copy.galleryStrip];
           const currentFrame = strip[activeSlideIdx] || strip[0];
@@ -321,11 +327,17 @@ export default function VisualsAdminPage() {
       const slides = [...copy.heroSlides];
       const currentSlide = slides[activeSlideIdx] || slides[0];
       if (currentSlide) {
-        slides[activeSlideIdx] = { ...currentSlide, imageUrl: url, mediaType: "image" };
+        const isVideoSlide = currentSlide.mediaType === "video";
+        slides[activeSlideIdx] = isVideoSlide
+          ? { ...currentSlide, imageUrl: url, posterUrl: url, mediaType: "video" }
+          : { ...currentSlide, imageUrl: url, mediaType: "image" };
         copy.heroSlides = slides;
       }
     } else if (activeTab === "experience") {
-      copy.experienceImage = { ...copy.experienceImage, imageUrl: url, mediaType: "image" };
+      const isVideoExp = copy.experienceImage.mediaType === "video";
+      copy.experienceImage = isVideoExp
+        ? { ...copy.experienceImage, imageUrl: url, posterUrl: url, mediaType: "video" }
+        : { ...copy.experienceImage, imageUrl: url, mediaType: "image" };
     } else if (activeTab === "gallery") {
       const strip = [...copy.galleryStrip];
       const currentFrame = strip[activeSlideIdx] || strip[0];
@@ -663,7 +675,11 @@ export default function VisualsAdminPage() {
                 <video
                   key={currentItem.videoUrl}
                   src={getMediaUrl(currentItem.videoUrl)}
-                  poster={getMediaUrl(currentItem.posterUrl || currentItem.imageUrl || "")}
+                  poster={
+                    currentItem.posterUrl || currentItem.imageUrl
+                      ? getMediaUrl(currentItem.posterUrl || currentItem.imageUrl, 800)
+                      : undefined
+                  }
                   autoPlay
                   muted
                   loop
@@ -695,9 +711,12 @@ export default function VisualsAdminPage() {
                 </div>
               ) : (
                 <img
-                  src={getMediaUrl(currentItem.imageUrl)}
+                  key={currentItem.imageUrl}
+                  src={getMediaUrl(currentItem.imageUrl, 800)}
                   alt="Framed preview"
                   draggable={false}
+                  decoding="async"
+                  onError={(e) => handleMediaImageError(e, currentItem.imageUrl)}
                   style={{
                     objectFit: "cover",
                     objectPosition: `${currentItem.posX}% ${currentItem.posY}%`,
@@ -1260,10 +1279,12 @@ export default function VisualsAdminPage() {
                     title={`Model #${model.number} (${model.cleanStem})`}
                   >
                     <img
-                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl)}
+                      src={getMediaUrl(model.cloudinaryUrl || model.localUrl, 160)}
                       alt={`Model ${model.number}`}
                       className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform"
                       loading="lazy"
+                      decoding="async"
+                      onError={(e) => handleMediaImageError(e, model.localUrl)}
                     />
                     <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[0.6rem] px-1 rounded-xs">
                       #{model.number}

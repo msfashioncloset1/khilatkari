@@ -115,6 +115,7 @@ export default function AdminLayout() {
             <ExternalLink size={14} /> View Storefront
           </Link>
           <button
+            type="button"
             onClick={handleLogout}
             className="flex items-center gap-2 px-4 py-2 text-xs text-red-400 hover:text-red-300 transition-colors w-full text-left cursor-pointer"
           >
@@ -131,18 +132,26 @@ export default function AdminLayout() {
               <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#3A3028]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 shrink-0 rounded-full overflow-hidden border border-[#C9A96E]/50 shadow-xs flex items-center justify-center bg-[#FAF8F5]">
-                    <img
-                      src="/images/logo-circle.png"
-                      alt="KhilatKari"
-                      className="w-full h-full object-cover object-center"
-                      width="192"
-                      height="192"
-                      decoding="async"
-                    />
+                    <picture className="w-full h-full flex items-center justify-center">
+                      <source srcSet="/images/logo-circle.webp" type="image/webp" />
+                      <img
+                        src="/images/logo-circle.png"
+                        alt="KhilatKari"
+                        className="w-full h-full object-cover object-center"
+                        width="192"
+                        height="192"
+                        decoding="async"
+                      />
+                    </picture>
                   </div>
                   <span className="font-display font-semibold text-lg text-white">KhilatKari Admin</span>
                 </div>
-                <button onClick={() => setMobileOpen(false)} className="text-white">
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-white cursor-pointer"
+                  aria-label="Close navigation menu"
+                >
                   <X size={20} />
                 </button>
               </div>
@@ -168,7 +177,7 @@ export default function AdminLayout() {
               <Link to="/" className="flex items-center gap-2 text-xs text-[#C9A96E]">
                 <ExternalLink size={14} /> View Storefront
               </Link>
-              <button onClick={handleLogout} className="flex items-center gap-2 text-xs text-red-400">
+              <button type="button" onClick={handleLogout} className="flex items-center gap-2 text-xs text-red-400 cursor-pointer">
                 <LogOut size={14} /> Sign Out
               </button>
             </div>
@@ -182,22 +191,26 @@ export default function AdminLayout() {
         {/* Top header */}
         <header className="h-16 bg-white border-b border-[#E0D8CE] flex items-center justify-between px-6">
           <button
+            type="button"
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden text-[#1C1814] p-1.5"
+            className="lg:hidden text-[#1C1814] p-1.5 cursor-pointer"
             aria-label="Toggle navigation menu"
           >
             <Menu size={22} />
           </button>
           <div className="hidden lg:flex items-center gap-2.5 text-xs uppercase tracking-widest text-[#9B8B7E] font-medium">
             <div className="w-6 h-6 shrink-0 rounded-full overflow-hidden border border-[#C9A96E]/40 flex items-center justify-center bg-[#FAF8F5]">
-              <img
-                src="/images/logo-circle.png"
-                alt="KhilatKari"
-                className="w-full h-full object-cover object-center"
-                width="192"
-                height="192"
-                decoding="async"
-              />
+              <picture className="w-full h-full flex items-center justify-center">
+                <source srcSet="/images/logo-circle.webp" type="image/webp" />
+                <img
+                  src="/images/logo-circle.png"
+                  alt="KhilatKari"
+                  className="w-full h-full object-cover object-center"
+                  width="192"
+                  height="192"
+                  decoding="async"
+                />
+              </picture>
             </div>
             <span>KhilatKari Administration</span>
           </div>
