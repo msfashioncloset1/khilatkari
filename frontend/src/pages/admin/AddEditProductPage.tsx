@@ -32,7 +32,7 @@ export default function AddEditProductPage() {
     craftsmanship: "",
     color: "",
     sizes: "Free Size, Custom Stitching Available",
-    images: ["/images/models/model-1.jpg"],
+    images: [] as string[],
     videos: [] as string[],
     featured: false,
     available: true,
@@ -79,7 +79,7 @@ export default function AddEditProductPage() {
               : typeof item.sizes === "string"
               ? item.sizes
               : "Free Size",
-            images: item.images && item.images.length > 0 ? item.images : ["/images/models/model-1.jpg"],
+            images: item.images && item.images.length > 0 ? item.images : [],
             videos: item.videos && item.videos.length > 0 ? item.videos : [],
             featured: item.featured,
             available: item.available,

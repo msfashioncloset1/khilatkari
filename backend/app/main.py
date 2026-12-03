@@ -132,7 +132,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 
 DEFAULT_PRODUCTION_ORIGINS = [
-    "https://ms-fashion-closet.vercel.app",
     "https://khilatkari.vercel.app",
 ]
 

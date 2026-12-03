@@ -44,6 +44,23 @@ export const categoriesService = {
     return null;
   },
 
+  getCachedHomepage(): Category[] | null {
+    if (cachedHomepageCategories) return cachedHomepageCategories;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HOMEPAGE_CATEGORIES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            cachedHomepageCategories = parsed;
+            return parsed;
+          }
+        }
+      } catch {}
+    }
+    return null;
+  },
+
   // Public
   async getAll(forceRefresh: boolean = false): Promise<ApiResponse<Category[]>> {
     const now = Date.now();
@@ -89,12 +106,16 @@ export const categoriesService = {
       .get("/categories/homepage")
       .then((res) => {
         const body = res.data as ApiResponse<Category[]>;
-        if (body.success && Array.isArray(body.data) && body.data.length > 0) {
+        if (body.success && Array.isArray(body.data)) {
           cachedHomepageCategories = body.data;
           cachedHomepageTimestamp = Date.now();
           if (typeof window !== "undefined") {
             try {
-              localStorage.setItem(STORAGE_KEY_HOMEPAGE_CATEGORIES, JSON.stringify(body.data));
+              if (body.data.length > 0) {
+                localStorage.setItem(STORAGE_KEY_HOMEPAGE_CATEGORIES, JSON.stringify(body.data));
+              } else {
+                localStorage.removeItem(STORAGE_KEY_HOMEPAGE_CATEGORIES);
+              }
             } catch {}
           }
         }

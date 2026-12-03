@@ -260,22 +260,45 @@ export default function CollectionsPage() {
         )}
 
         {/* Empty state */}
-        {!loading && !error && products.length === 0 && (
-          <div className="text-center py-20 px-4">
-            <p
-              className="text-display-sm text-[#9B8B7E] mb-3"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              No pieces found
-            </p>
-            <p className="text-sm text-[#9B8B7E] mb-6 max-w-sm mx-auto">
-              Try a different category or clear your search to explore other handcrafted garments.
-            </p>
-            <button onClick={() => { clearSearch(); setCategory("All"); }} className="btn-outline btn-sm">
-              Clear Filters
-            </button>
-          </div>
-        )}
+        {!loading && !error && products.length === 0 && (() => {
+          const matchedCategory =
+            category && category !== "All"
+              ? dbCategories.find(
+                  (c) =>
+                    c.slug.toLowerCase() === category.toLowerCase() ||
+                    c.name.toLowerCase() === category.toLowerCase()
+                )?.name || category
+              : "";
+          const appointmentTarget = matchedCategory
+            ? `/appointments?collection=${encodeURIComponent(matchedCategory)}`
+            : "/appointments";
+
+          return (
+            <div className="text-center py-20 px-4">
+              <p
+                className="text-display-sm text-[#9B8B7E] mb-3"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                No pieces found
+              </p>
+              <p className="text-sm text-[#9B8B7E] mb-6 max-w-sm mx-auto">
+                Try a different category, clear your search, or request a private appointment to view upcoming pieces.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => { clearSearch(); setCategory("All"); }}
+                  className="btn-outline btn-sm"
+                >
+                  Clear Filters
+                </button>
+                <Link to={appointmentTarget} className="btn-gold btn-sm">
+                  Request Private Viewing
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Appointment CTA Banner */}
         {!loading && !error && products.length > 0 && (

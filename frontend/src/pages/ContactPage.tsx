@@ -21,12 +21,15 @@ export default function ContactPage() {
   });
 
   const [sent, setSent] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Pre-fill WhatsApp message and redirect
-    const msg = `Hello KhilatKari! Name: ${form.name}, City: ${form.city}, Subject: ${form.subject}. Message: ${form.message}`;
-    window.open(WHATSAPP_URL(msg), "_blank");
+    // Pre-fill WhatsApp message and open in a safe new tab
+    const msg = `Hello KhilatKari! Name: ${form.name}, Phone: ${form.phone}, City: ${form.city}, Subject: ${form.subject}. Message: ${form.message}`;
+    const url = WHATSAPP_URL(msg);
+    setLastWhatsappUrl(url);
+    window.open(url, "_blank", "noopener,noreferrer");
     setSent(true);
   };
 
@@ -173,13 +176,29 @@ export default function ContactPage() {
             {sent ? (
               <div className="p-6 bg-[#FAF8F5] border border-[#E0D8CE] text-center">
                 <CheckCircle size={32} className="text-[#C9A96E] mx-auto mb-3" />
-                <h3 className="font-semibold text-[#1C1814] text-base mb-1">WhatsApp Launched</h3>
+                <h3 className="font-semibold text-[#1C1814] text-base mb-1">WhatsApp Ready</h3>
                 <p className="text-xs text-[#6B5B4E] mb-4">
-                  Your inquiry message has been prepared in WhatsApp. We look forward to speaking with you!
+                  Your inquiry message has been prepared in WhatsApp. If WhatsApp did not open automatically, use the button below.
                 </p>
-                <button onClick={() => setSent(false)} className="btn-outline btn-sm">
-                  Send Another Inquiry
-                </button>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                  {lastWhatsappUrl && (
+                    <a
+                      href={lastWhatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-gold btn-sm inline-flex items-center justify-center gap-1.5"
+                    >
+                      <MessageCircle size={14} /> Open WhatsApp
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSent(false)}
+                    className="btn-outline btn-sm cursor-pointer"
+                  >
+                    Send Another Inquiry
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -206,7 +225,7 @@ export default function ContactPage() {
                     id="phone"
                     type="tel"
                     required
-                    placeholder="e.g. 0314-8881856"
+                    placeholder="e.g. 0300-1234567"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className="form-input"

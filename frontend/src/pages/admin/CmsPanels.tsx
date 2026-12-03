@@ -467,13 +467,6 @@ export function AboutPagePanel({ content, setContent, uploading, setUploading, s
       }
     };
 
-  const COLLAGE_DEFAULTS = [
-    "https://res.cloudinary.com/iv29blwq/image/upload/v1791391867/ms_fashions/whatsapp-image-2026-09-15-at-4-36-34-pm-0e343c6b5e.jpg",
-    "https://res.cloudinary.com/iv29blwq/image/upload/v1792939208/ms_fashions/screenshot_20260719_141607_instagram-2b63948073.jpg",
-    "https://res.cloudinary.com/iv29blwq/image/upload/v1792939236/ms_fashions/screenshot_20260719_141645_instagram-b5554be515.jpg",
-    "https://res.cloudinary.com/iv29blwq/image/upload/v1791391857/ms_fashions/whatsapp-image-2026-09-15-at-4-36-32-pm-3aad42d659.jpg",
-  ] as const;
-
   return (
     <div className="space-y-8 max-w-5xl">
       <div className="bg-[#FAF8F5] border border-[#E0D8CE] p-4 text-xs text-[#6B5B4E] leading-relaxed">
@@ -579,7 +572,7 @@ export function AboutPagePanel({ content, setContent, uploading, setUploading, s
               key={key}
               label={`Image Slot ${i + 1}`}
               slot={about[key]}
-              defaultSrc={COLLAGE_DEFAULTS[i]}
+              defaultSrc=""
               uploading={uploading}
               setUploading={setUploading}
               setToast={setToast}

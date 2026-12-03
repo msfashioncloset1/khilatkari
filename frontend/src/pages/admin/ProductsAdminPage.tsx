@@ -212,11 +212,11 @@ export default function ProductsAdminPage() {
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
                         <img
-                          src={getMediaUrl(item.images?.[0] || "/images/models/model-1.jpg", 160)}
+                          src={getMediaUrl(item.images?.[0] || "/images/placeholder.jpg", 160)}
                           alt={item.name}
                           loading="lazy"
                           decoding="async"
-                          onError={(e) => handleMediaImageError(e, item.images?.[0] || "/images/models/model-1.jpg")}
+                          onError={(e) => handleMediaImageError(e, item.images?.[0])}
                           className="w-12 h-16 object-cover object-top border border-[#E0D8CE] rounded-xs flex-shrink-0"
                         />
                         <div>

@@ -60,7 +60,7 @@ export default function CategoriesAdminPage() {
   const [formSlug, setFormSlug] = useState("");
   const [formDesc, setFormDesc] = useState("");
   const [formHomepageDesc, setFormHomepageDesc] = useState("");
-  const [formCoverImage, setFormCoverImage] = useState("/images/models/model-1.jpg");
+  const [formCoverImage, setFormCoverImage] = useState("");
   const [formFraming, setFormFraming] = useState<ImageFramingConfig>({ zoom: 1.0, posX: 50.0, posY: 0.0 });
   const [formIsActive, setFormIsActive] = useState(true);
   const [formFeaturedOnHomepage, setFormFeaturedOnHomepage] = useState(false);
@@ -98,7 +98,7 @@ export default function CategoriesAdminPage() {
     setFormSlug("");
     setFormDesc("");
     setFormHomepageDesc("");
-    setFormCoverImage("/images/models/model-1.jpg");
+    setFormCoverImage("");
     setFormFraming({ zoom: 1.0, posX: 50.0, posY: 0.0 });
     setFormIsActive(true);
     setFormFeaturedOnHomepage(false); // Default: newly created category does NOT automatically appear on homepage
@@ -114,7 +114,7 @@ export default function CategoriesAdminPage() {
     setFormSlug(cat.slug || "");
     setFormDesc(cat.description || "");
     setFormHomepageDesc(cat.homepageDescription || cat.description || "");
-    setFormCoverImage(cat.coverImage || "/images/models/model-1.jpg");
+    setFormCoverImage(cat.coverImage || "");
     setFormFraming(cat.imagePosition || { zoom: 1.0, posX: 50.0, posY: 0.0 });
     setFormIsActive(cat.isActive ?? true);
     setFormFeaturedOnHomepage(cat.featuredOnHomepage ?? false);
@@ -187,7 +187,7 @@ export default function CategoriesAdminPage() {
       slug: formSlug.trim() || undefined,
       description: formDesc.trim() || undefined,
       homepageDescription: formHomepageDesc.trim() || undefined,
-      coverImage: formCoverImage,
+      coverImage: formCoverImage.trim(),
       imagePosition: formFraming,
       isActive: formIsActive,
       featuredOnHomepage: formFeaturedOnHomepage,
@@ -460,19 +460,28 @@ export default function CategoriesAdminPage() {
                     {/* Visual Cover Thumbnail */}
                     <td className="py-3.5 px-4 w-20">
                       <div className="relative w-14 h-18 bg-[#F2EDE6] border border-[#E0D8CE] overflow-hidden">
-                        <img
-                          src={getMediaUrl(cat.coverImage || "/images/models/model-1.jpg", 160)}
-                          alt={cat.name}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => handleMediaImageError(e, cat.coverImage || "/images/models/model-1.jpg")}
-                          className="w-full h-full object-cover"
-                          style={{
-                            objectPosition: `${cat.imagePosition?.posX ?? 50}% ${cat.imagePosition?.posY ?? 0}%`,
-                            transform: `scale(${cat.imagePosition?.zoom ?? 1.0})`,
-                            transformOrigin: `${cat.imagePosition?.posX ?? 50}% ${cat.imagePosition?.posY ?? 0}%`,
-                          }}
-                        />
+                        {cat.coverImage?.trim() ? (
+                          <img
+                            src={getMediaUrl(cat.coverImage, 160)}
+                            alt={cat.name}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => handleMediaImageError(e, cat.coverImage)}
+                            className="w-full h-full object-cover"
+                            style={{
+                              objectPosition: `${cat.imagePosition?.posX ?? 50}% ${cat.imagePosition?.posY ?? 0}%`,
+                              transform: `scale(${cat.imagePosition?.zoom ?? 1.0})`,
+                              transformOrigin: `${cat.imagePosition?.posX ?? 50}% ${cat.imagePosition?.posY ?? 0}%`,
+                            }}
+                          />
+                        ) : (
+                          <div
+                            className="w-full h-full flex items-center justify-center text-[#9B8B7E]"
+                            title="No cover image configured"
+                          >
+                            <ImageIcon size={16} />
+                          </div>
+                        )}
                       </div>
                     </td>
 
@@ -811,19 +820,28 @@ export default function CategoriesAdminPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                   {/* Visual Preview */}
                   <div className="relative overflow-hidden aspect-[3/4] bg-[#F2EDE6] border border-[#E0D8CE]">
-                    <img
-                      key={formCoverImage}
-                      src={getMediaUrl(formCoverImage, 480)}
-                      alt="Cover Preview"
-                      decoding="async"
-                      onError={(e) => handleMediaImageError(e, formCoverImage)}
-                      className="w-full h-full object-cover transition-transform"
-                      style={{
-                        objectPosition: `${formFraming.posX}% ${formFraming.posY}%`,
-                        transform: `scale(${formFraming.zoom})`,
-                        transformOrigin: `${formFraming.posX}% ${formFraming.posY}%`,
-                      }}
-                    />
+                    {formCoverImage.trim() ? (
+                      <img
+                        key={formCoverImage}
+                        src={getMediaUrl(formCoverImage, 480)}
+                        alt="Cover Preview"
+                        decoding="async"
+                        onError={(e) => handleMediaImageError(e, formCoverImage)}
+                        className="w-full h-full object-cover transition-transform"
+                        style={{
+                          objectPosition: `${formFraming.posX}% ${formFraming.posY}%`,
+                          transform: `scale(${formFraming.zoom})`,
+                          transformOrigin: `${formFraming.posX}% ${formFraming.posY}%`,
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2D2319] to-[#1C1814] text-[#C9A96E] p-4 text-center">
+                        <ImageIcon size={24} className="mb-2 opacity-80" />
+                        <span className="text-[0.7rem] text-[#D4C8BC]">
+                          No cover image selected
+                        </span>
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1C1814]/80 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute bottom-2 left-2 right-2 p-2 pointer-events-none text-white">
                       <p className="text-xs font-semibold" style={{ fontFamily: "var(--font-display)" }}>
