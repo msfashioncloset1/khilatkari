@@ -20,6 +20,12 @@ import {
   handleMediaImageError,
 } from "../utils/media";
 
+const AVAILABILITY_BADGE_STYLES: Record<string, string> = {
+  reserved: "bg-amber-50 text-amber-700 border-amber-200",
+  sold: "bg-red-50 text-red-700 border-red-200",
+  archived: "bg-gray-100 text-gray-600 border-gray-200",
+};
+
 function getDefaultMedia(item: Product | null): { type: "image" | "video"; url: string } {
   if (item?.images && item.images.length > 0) {
     return { type: "image", url: item.images[0] };
@@ -350,7 +356,7 @@ export default function ProductDetailPage() {
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
               {/* Category & Badges */}
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-2.5 mb-3">
                 <span className="text-xs font-semibold tracking-[0.15em] uppercase text-[#C9A96E]">
                   {product.category}
                 </span>
@@ -359,6 +365,18 @@ export default function ProductDetailPage() {
                     Curated Signature
                   </span>
                 )}
+                {(() => {
+                  const status = product.availability?.trim();
+                  if (!status || status.toLowerCase() === "available") return null;
+                  const style =
+                    AVAILABILITY_BADGE_STYLES[status.toLowerCase()] ??
+                    "bg-gray-100 text-gray-600 border-gray-200";
+                  return (
+                    <span className={`px-2 py-0.5 text-[0.65rem] tracking-wider uppercase border font-medium ${style}`}>
+                      {status}
+                    </span>
+                  );
+                })()}
               </div>
 
               {/* Title */}
@@ -393,7 +411,7 @@ export default function ProductDetailPage() {
               {/* Description */}
               {product.description && (
                 <div className="mb-6">
-                  <p className="text-[#6B5B4E] text-sm md:text-base leading-relaxed">
+                  <p className="text-[#6B5B4E] text-sm md:text-base leading-relaxed whitespace-pre-line">
                     {product.description}
                   </p>
                 </div>

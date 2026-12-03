@@ -94,8 +94,22 @@ export default function AppointmentsAdminPage() {
     }
   };
 
+  const normalizeWhatsAppPhone = (rawPhone: string): string => {
+    let digits = rawPhone.replace(/[^0-9]/g, "");
+    if (digits.startsWith("00")) {
+      digits = digits.slice(2);
+    }
+    if (/^03\d{9}$/.test(digits)) {
+      return `92${digits.slice(1)}`;
+    }
+    if (/^3\d{9}$/.test(digits)) {
+      return `92${digits}`;
+    }
+    return digits;
+  };
+
   const buildWhatsAppUrl = (apt: Appointment) => {
-    const phone = apt.phone.replace(/[^0-9]/g, "");
+    const phone = normalizeWhatsAppPhone(apt.phone);
     const pieceText = apt.interestedPiece ? ` regarding the piece "${apt.interestedPiece}"` : "";
     const msg = `Hello ${apt.customerName}! This is KhilatKari${pieceText}. We are reaching out about your private appointment request for ${apt.preferredDate} in ${apt.city}. Please let us know your availability to confirm the appointment.`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;

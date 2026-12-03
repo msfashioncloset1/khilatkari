@@ -14,256 +14,7 @@ import {
 import type { Product, Category } from "../types";
 import ProductCard from "../components/product/ProductCard";
 
-const INITIAL_HOMEPAGE_CONTENT: HomepageContentConfig = {
-  heroSlides: [
-    {
-      id: "hero-1789649398460",
-      mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391510/ms_fashions/screenshot_20251105_170619_instagram-0fafd9b75e.jpg",
-      zoom: 1.0,
-      posX: 51.0,
-      posY: 32.0,
-      title: "The Art of Golden Mukesh",
-      subtitle: "A bridal-inspired statement in pure chiffon, adorned with intricate golden button Mukesh craftsmanship for an effortlessly regal look",
-    },
-    {
-      id: "hero-1789712848753",
-      mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391824/ms_fashions/whatsapp-image-2026-09-15-at-4-36-30-pm-0ef4664601.jpg",
-      zoom: 1.0,
-      posX: 49.0,
-      posY: 26.0,
-      title: "Six Months of Artistry. A Lifetime of Elegance.",
-      subtitle: "An exquisite antique-metal Mukesh saree, brought to life through painstaking handcraftsmanship and intricate detailing that celebrates the beauty of true luxury.",
-    },
-    {
-      id: "hero-1789712878469",
-      mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792347495/ms_fashions/models/model-34-whatsapp-image-2026-09-16-at-10-21-11-pm.jpg",
-      zoom: 1.0,
-      posX: 12.0,
-      posY: 18.0,
-      title: "Silver Elegance, Woven by Hand",
-      subtitle: "Delicate silver Mukesh embellishments meet the graceful flow of pure chiffon in a creation that reflects the precision, patience, and beauty of traditional artistry.",
-    },
-    {
-      id: "hero-1789712921393",
-      mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391506/ms_fashions/img-20251116-wa0018-7b960ab263.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 41.0,
-      title: "Luxury Is in Every Detail",
-      subtitle: "Every delicate embellishment begins with a skilled hand, transforming fabric into a work of art through patience, precision, and generations of traditional craftsmanship.",
-    },
-    {
-      id: "hero-1789712934249",
-      mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792263631/ms_fashions/models/model-15-screenshot_20260719_141656_instagram.jpg",
-      zoom: 1.0,
-      posX: 22.0,
-      posY: 27.0,
-      title: "Gold Mukesh That Commands Attention— Banarasi-Inspired",
-      subtitle: "A striking Banarasi-inspired saree featuring rich golden button Mukesh detailing, designed to make a statement through texture, traditional artistry, and unmistakable elegance.",
-    },
-    {
-      id: "hero-1789712953593",
-      mediaType: "video",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391545/ms_fashions/screenshot_20251105_170734_instagram--1-6039ee1c22.jpg",
-      videoUrl: "https://res.cloudinary.com/iv29blwq/video/upload/v1792310808/ms_fashions/video-mp4-54efd01ef0.mp4",
-      zoom: 1.0,
-      posX: 25.0,
-      posY: 47.0,
-      title: "The Mukesh Craft",
-      subtitle: "Watch skilled hands bring Mukesh to life, one intricate detail at a time. A tribute to the dedication and craftsmanship woven into every exceptional creation.",
-    },
-  ],
-  experienceImage: {
-    id: "exp-1",
-    mediaType: "image",
-    imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391829/ms_fashions/whatsapp-image-2026-09-15-at-4-36-31-pm--322253409e.jpg",
-    zoom: 1.0,
-    posX: 50.0,
-    posY: 33.0,
-    title: "The Private Viewing Experience",
-  },
-  galleryStrip: [
-    {
-      id: "gallery-1789732793005",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391885/ms_fashions/whatsapp-image-2026-09-16-at-10-21-12-pm-4549249982.jpg",
-      zoom: 1.0,
-      posX: 53.0,
-      posY: 42.0,
-    },
-    {
-      id: "gallery-1789732826548",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391549/ms_fashions/screenshot_20251105_171122_instagram-106ddd60c0.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 20.0,
-    },
-    {
-      id: "gallery-1789732846203",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792347496/ms_fashions/models/model-35-whatsapp-image-2026-09-16-at-10-21-12-pm-1.jpg",
-      zoom: 1.0,
-      posX: 49.0,
-      posY: 40.0,
-    },
-    {
-      id: "gallery-1789732946421",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391548/ms_fashions/screenshot_20251105_170746_instagram-e0b502e398.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 20.0,
-    },
-    {
-      id: "gallery-1789732984183",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391871/ms_fashions/whatsapp-image-2026-09-15-at-4-36-35-pm-f0d69c848a.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 20.0,
-    },
-  ],
-  statementSection: {
-    backgroundImage: {
-      id: "stmt-bg",
-      mediaType: "image",
-      imageUrl: "https://res.cloudinary.com/iv29blwq/image/upload/v1792939175/ms_fashions/whatsapp-image-2026-09-16-at-10-21-12-pm-8a835a5018.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 9.0,
-    },
-    headlineMain: "Discover Your Next",
-    headlineItalic: "Statement Piece.",
-    bodyText: "Request a private appointment to experience our hand-crafted bridal, Chikankari, and luxury formal collections in the comfort of your own home.",
-    button1Text: "Book a Private Appointment",
-    button1Link: "/appointments",
-    button2Text: "Chat on WhatsApp",
-    button2Link: "",
-  },
-  aboutPage: {
-    heroHeadlineMain: "A Celebration of Authentic",
-    heroHeadlineItalic: "South Asian Heritage",
-    heroIntroText:
-      "KhilatKari was born out of a profound admiration for the timeless artistry of South Asian handcrafts, reimagined for the contemporary woman through an exclusive in-home experience.",
-    collageImage1: {
-      id: "about-col-1",
-      mediaType: "image",
-      imageUrl:
-        "https://res.cloudinary.com/iv29blwq/image/upload/v1791391867/ms_fashions/whatsapp-image-2026-09-15-at-4-36-34-pm-0e343c6b5e.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 0.0,
-    },
-    collageImage2: {
-      id: "about-col-2",
-      mediaType: "image",
-      imageUrl:
-        "https://res.cloudinary.com/iv29blwq/image/upload/v1792939208/ms_fashions/screenshot_20260719_141607_instagram-2b63948073.jpg",
-      zoom: 1.05,
-      posX: 67.0,
-      posY: 2.0,
-    },
-    collageImage3: {
-      id: "about-col-3",
-      mediaType: "image",
-      imageUrl:
-        "https://res.cloudinary.com/iv29blwq/image/upload/v1792939236/ms_fashions/screenshot_20260719_141645_instagram-b5554be515.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 18.0,
-    },
-    collageImage4: {
-      id: "about-col-4",
-      mediaType: "image",
-      imageUrl:
-        "https://res.cloudinary.com/iv29blwq/image/upload/v1791391857/ms_fashions/whatsapp-image-2026-09-15-at-4-36-32-pm-3aad42d659.jpg",
-      zoom: 1.0,
-      posX: 50.0,
-      posY: 39.0,
-    },
-  },
-};
-
-const INITIAL_CATEGORIES: Category[] = [
-  {
-    id: "cat-kamdani",
-    name: "Kamdani",
-    slug: "kamdani",
-    coverImage: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391539/ms_fashions/screenshot_20251105_170703_instagram-5cad1d6113.jpg",
-    description: "Shimmering metal thread work",
-    homepageDescription: "Shimmering metal thread work",
-    imagePosition: { zoom: 1.0, posX: 50.0, posY: 25.0 },
-    featuredOnHomepage: true,
-    homepageOrder: 2,
-    displayOrder: 2,
-    isActive: true,
-  },
-  {
-    id: "cat-gota-mukesh",
-    name: "Gota & Mukesh",
-    slug: "gota-mukesh",
-    coverImage: "https://res.cloudinary.com/iv29blwq/image/upload/v1791391548/ms_fashions/screenshot_20251105_170746_instagram-e0b502e398.jpg",
-    description: "Ornate gold ribbon embellishment",
-    homepageDescription: "Ornate gold ribbon embellishment",
-    imagePosition: { zoom: 1.0, posX: 50.0, posY: 0.0 },
-    featuredOnHomepage: true,
-    homepageOrder: 3,
-    displayOrder: 3,
-    isActive: true,
-  },
-  {
-    id: "cat-bridal-wear",
-    name: "Bridal Wear",
-    slug: "bridal-wear",
-    coverImage: "https://res.cloudinary.com/iv29blwq/image/upload/v1792263621/ms_fashions/models/model-09-screenshot_20260719_141613_instagram.jpg",
-    description: "Bespoke bridal ensembles",
-    homepageDescription: "Bespoke bridal ensembles",
-    imagePosition: { zoom: 1.0, posX: 50.0, posY: 0.0 },
-    featuredOnHomepage: true,
-    homepageOrder: 5,
-    displayOrder: 5,
-    isActive: true,
-  },
-];
-
-const STORAGE_KEY_CONTENT = "khilatkari_cached_homepage_content";
-const STORAGE_KEY_CATEGORIES = "khilatkari_cached_homepage_categories";
 const STORAGE_KEY_PRODUCTS = "khilatkari_cached_featured_products";
-
-function getCachedInitialContent(): HomepageContentConfig {
-  if (typeof window !== "undefined") {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY_CONTENT);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && Array.isArray(parsed.heroSlides) && parsed.heroSlides.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-  }
-  return INITIAL_HOMEPAGE_CONTENT;
-}
-
-function getCachedInitialCategories(): Category[] {
-  if (typeof window !== "undefined") {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY_CATEGORIES);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-  }
-  return INITIAL_CATEGORIES;
-}
 
 function getCachedInitialProducts(): Product[] {
   if (typeof window !== "undefined") {
@@ -288,6 +39,8 @@ export default function HomePage() {
     prevIdx: null,
   });
   const [heroPrimaryLoaded, setHeroPrimaryLoaded] = useState(false);
+  const [failedHeroVideos, setFailedHeroVideos] = useState<Record<string, boolean>>({});
+  const [experienceVideoFailed, setExperienceVideoFailed] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === "undefined" || !window.matchMedia) return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -297,17 +50,25 @@ export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>(getCachedInitialProducts);
   const [loadingProducts, setLoadingProducts] = useState(() => getCachedInitialProducts().length === 0);
 
-  // Homepage CMS Content state — starts with synchronized production data & cache for zero layout shift
-  const [homepageContent, setHomepageContent] = useState<HomepageContentConfig | null>(getCachedInitialContent);
-  const [loadingContent, setLoadingContent] = useState(false);
+  // Homepage CMS Content state — hydrates from session/local cache when available, otherwise loads live from CMS
+  const [homepageContent, setHomepageContent] = useState<HomepageContentConfig | null>(() =>
+    homepageService.getCachedPublic()
+  );
+  const [loadingContent, setLoadingContent] = useState(() => !homepageService.getCachedPublic());
 
-  // Homepage Featured Categories state — initialized with active categories for consistent display
-  const [homepageCategories, setHomepageCategories] = useState<Category[]>(getCachedInitialCategories);
-  const [loadingCategories, setLoadingCategories] = useState(false);
+  // Homepage Featured Categories state — hydrates from cache when available, otherwise shows skeletons until API resolves
+  const [homepageCategories, setHomepageCategories] = useState<Category[]>(
+    () => categoriesService.getCachedHomepage() ?? []
+  );
+  const [loadingCategories, setLoadingCategories] = useState(
+    () => !categoriesService.getCachedHomepage()
+  );
   const [categoriesError, setCategoriesError] = useState(false);
 
-  // Fetch dynamic visual positioning settings from backend in background
+  // Fetch dynamic visual positioning settings from backend
   useEffect(() => {
+    const hadCachedCategories = Boolean(categoriesService.getCachedHomepage()?.length);
+
     homepageService
       .getPublic()
       .then((res) => {
@@ -315,15 +76,12 @@ export default function HomePage() {
         if (res.success && newData) {
           setHomepageContent((prev) => {
             if (JSON.stringify(prev) === JSON.stringify(newData)) return prev;
-            try {
-              localStorage.setItem(STORAGE_KEY_CONTENT, JSON.stringify(newData));
-            } catch {}
             return newData;
           });
         }
       })
       .catch(() => {
-        // Keeps graceful fallback without breaking layout
+        // Keeps cached content or clean typographic fallback without breaking layout
       })
       .finally(() => {
         setLoadingContent(false);
@@ -334,18 +92,18 @@ export default function HomePage() {
       .getHomepage()
       .then((res) => {
         const newCats = res.data;
-        if (res.success && newCats && newCats.length > 0) {
+        if (res.success && Array.isArray(newCats)) {
+          setCategoriesError(false);
           setHomepageCategories((prev) => {
             if (JSON.stringify(prev) === JSON.stringify(newCats)) return prev;
-            try {
-              localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(newCats));
-            } catch {}
             return newCats;
           });
         }
       })
       .catch(() => {
-        setCategoriesError(false);
+        if (!hadCachedCategories) {
+          setCategoriesError(true);
+        }
       })
       .finally(() => {
         setLoadingCategories(false);
@@ -376,10 +134,10 @@ export default function HomePage() {
 
   // Fallback timer so next-slide preloading activates even if Slide 0 loads slowly or is a video
   useEffect(() => {
-    if (heroPrimaryLoaded) return;
+    if (heroPrimaryLoaded || validHeroSlides.length === 0) return;
     const t = setTimeout(() => setHeroPrimaryLoaded(true), 2500);
     return () => clearTimeout(t);
-  }, [heroPrimaryLoaded]);
+  }, [heroPrimaryLoaded, validHeroSlides.length]);
 
   const selectSlide = (nextIdx: number) => {
     if (validHeroSlides.length <= 1) return;
@@ -475,6 +233,10 @@ export default function HomePage() {
               if (!shouldMount) return null;
 
               const posterSource = slide.posterUrl || slide.imageUrl;
+              const videoKey = slide.id || slide.videoUrl || String(i);
+              const isVideoFailed = Boolean(failedHeroVideos[videoKey]);
+              const fallbackImageSource =
+                slide.mediaType === "video" ? posterSource : slide.imageUrl;
 
               return (
                 <div
@@ -484,7 +246,7 @@ export default function HomePage() {
                     isActive ? "opacity-100" : "opacity-0 pointer-events-none"
                   }`}
                 >
-                  {slide.mediaType === "video" && slide.videoUrl ? (
+                  {slide.mediaType === "video" && slide.videoUrl && !isVideoFailed ? (
                     isActive ? (
                       <video
                         src={getMediaUrl(slide.videoUrl)}
@@ -494,6 +256,13 @@ export default function HomePage() {
                         loop
                         playsInline
                         preload="metadata"
+                        onLoadedMetadata={() => {
+                          if (i === 0) setHeroPrimaryLoaded(true);
+                        }}
+                        onError={() => {
+                          setFailedHeroVideos((prev) => ({ ...prev, [videoKey]: true }));
+                          if (i === 0) setHeroPrimaryLoaded(true);
+                        }}
                         style={{
                           objectFit: "cover",
                           objectPosition: `${slide.posX ?? 50}% ${slide.posY ?? 15}%`,
@@ -503,9 +272,9 @@ export default function HomePage() {
                         className="w-full h-full"
                       />
                     ) : null
-                  ) : (
+                  ) : fallbackImageSource ? (
                     <img
-                      {...getResponsiveImageProps(slide.imageUrl, "hero")}
+                      {...getResponsiveImageProps(fallbackImageSource, "hero")}
                       alt={slide.title || "KhilatKari luxury handcrafted collection"}
                       loading="eager"
                       fetchPriority={i === 0 ? "high" : "low"}
@@ -514,7 +283,7 @@ export default function HomePage() {
                         if (i === 0) setHeroPrimaryLoaded(true);
                       }}
                       onError={(e) => {
-                        handleMediaImageError(e, slide.imageUrl);
+                        handleMediaImageError(e, fallbackImageSource);
                         if (i === 0) setHeroPrimaryLoaded(true);
                       }}
                       style={{
@@ -525,7 +294,7 @@ export default function HomePage() {
                       }}
                       className="w-full h-full text-transparent"
                     />
-                  )}
+                  ) : null}
                 </div>
               );
             })}
@@ -789,8 +558,12 @@ export default function HomePage() {
               }
 
               const exp = homepageContent?.experienceImage;
-              const hasVideo = exp?.mediaType === "video" && Boolean(exp?.videoUrl?.trim());
-              const hasImage = Boolean(exp?.imageUrl?.trim());
+              const hasVideo =
+                exp?.mediaType === "video" &&
+                Boolean(exp?.videoUrl?.trim()) &&
+                !experienceVideoFailed;
+              const expFallbackSrc = exp?.posterUrl?.trim() || exp?.imageUrl?.trim() || "";
+              const hasImage = Boolean(expFallbackSrc);
 
               if (hasVideo && exp?.videoUrl) {
                 const expPosterSrc = exp.posterUrl || exp.imageUrl;
@@ -804,6 +577,7 @@ export default function HomePage() {
                       loop
                       playsInline
                       preload="metadata"
+                      onError={() => setExperienceVideoFailed(true)}
                       style={{
                         objectFit: "cover",
                         objectPosition: `${exp.posX ?? 50}% ${exp.posY ?? 15}%`,
@@ -817,17 +591,17 @@ export default function HomePage() {
                 );
               }
 
-              if (hasImage && exp?.imageUrl) {
+              if (hasImage && exp) {
                 return (
                   <div className="relative overflow-hidden aspect-[4/5] bg-[#F2EDE6]">
                     <img
-                      {...getResponsiveImageProps(exp.imageUrl, "experience")}
+                      {...getResponsiveImageProps(expFallbackSrc, "experience")}
                       alt={exp.title || "Private appointment experience"}
                       loading="lazy"
                       decoding="async"
                       width={640}
                       height={800}
-                      onError={(e) => handleMediaImageError(e, exp.imageUrl)}
+                      onError={(e) => handleMediaImageError(e, expFallbackSrc)}
                       style={{
                         objectFit: "cover",
                         objectPosition: `${exp.posX ?? 50}% ${exp.posY ?? 15}%`,

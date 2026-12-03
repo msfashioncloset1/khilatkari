@@ -11,7 +11,7 @@ DEFAULT_BASELINE_CATEGORIES = [
     {
         "name": "Chikankari",
         "slug": "chikankari",
-        "coverImage": "/images/models/model-1.jpg",
+        "coverImage": "",
         "description": "Delicate thread embroidery on chiffon",
         "homepageDescription": "Delicate thread embroidery on chiffon",
         "imagePosition": {"zoom": 1.0, "posX": 50.0, "posY": 0.0},
@@ -23,7 +23,7 @@ DEFAULT_BASELINE_CATEGORIES = [
     {
         "name": "Kamdani",
         "slug": "kamdani",
-        "coverImage": "/images/models/model-4.jpg",
+        "coverImage": "",
         "description": "Shimmering metal thread work",
         "homepageDescription": "Shimmering metal thread work",
         "imagePosition": {"zoom": 1.0, "posX": 50.0, "posY": 0.0},
@@ -35,7 +35,7 @@ DEFAULT_BASELINE_CATEGORIES = [
     {
         "name": "Gota & Mukesh",
         "slug": "gota-mukesh",
-        "coverImage": "/images/models/model-6.jpg",
+        "coverImage": "",
         "description": "Ornate gold ribbon embellishment",
         "homepageDescription": "Ornate gold ribbon embellishment",
         "imagePosition": {"zoom": 1.0, "posX": 50.0, "posY": 0.0},
@@ -47,7 +47,7 @@ DEFAULT_BASELINE_CATEGORIES = [
     {
         "name": "Kashmiri Shawls",
         "slug": "kashmiri-shawls",
-        "coverImage": "/images/models/model-7.jpg",
+        "coverImage": "",
         "description": "Authentic Pashmina craftsmanship",
         "homepageDescription": "Authentic Pashmina craftsmanship",
         "imagePosition": {"zoom": 1.0, "posX": 50.0, "posY": 0.0},
@@ -59,7 +59,7 @@ DEFAULT_BASELINE_CATEGORIES = [
     {
         "name": "Bridal Wear",
         "slug": "bridal-wear",
-        "coverImage": "/images/models/model-9.jpg",
+        "coverImage": "",
         "description": "Bespoke bridal ensembles",
         "homepageDescription": "Bespoke bridal ensembles",
         "imagePosition": {"zoom": 1.0, "posX": 50.0, "posY": 0.0},
@@ -71,7 +71,7 @@ DEFAULT_BASELINE_CATEGORIES = [
     {
         "name": "Traditional Wear",
         "slug": "traditional-wear",
-        "coverImage": "/images/models/model-10.jpg",
+        "coverImage": "",
         "description": "Classic South Asian silhouettes and timeless needlework",
         "homepageDescription": "Classic South Asian silhouettes and timeless needlework",
         "imagePosition": {"zoom": 1.0, "posX": 50.0, "posY": 0.0},

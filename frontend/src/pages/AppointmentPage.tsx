@@ -39,7 +39,7 @@ export default function AppointmentPage() {
     city: CITIES[0] || "Lahore",
     preferredDate: "",
     preferredTime: "Afternoon (2:00 PM - 5:00 PM)",
-    collection: preselectedCollection || CATEGORIES.find((c) => c !== "All") || "Chikankari",
+    collection: preselectedCollection || categoryOptions[0] || "Chikankari",
     interestedPiece: preselectedProductName || undefined,
     productId: preselectedProductId || undefined,
     message: "",
@@ -50,20 +50,43 @@ export default function AppointmentPage() {
       .getAll()
       .then((res) => {
         if (res.success && res.data && res.data.length > 0) {
-          setCategoryOptions(res.data.map((c) => c.name));
+          const cats = res.data;
+          const names = cats.map((c) => c.name);
+          setCategoryOptions(names);
+          setFormData((prev) => {
+            if (preselectedCollection) {
+              const matched = cats.find(
+                (c) =>
+                  c.name.toLowerCase() === preselectedCollection.toLowerCase() ||
+                  c.slug.toLowerCase() === preselectedCollection.toLowerCase()
+              );
+              if (matched && prev.collection !== matched.name) {
+                return { ...prev, collection: matched.name };
+              }
+              return prev;
+            }
+            if (prev.collection !== "Not Sure Yet" && !names.includes(prev.collection)) {
+              return { ...prev, collection: names[0] };
+            }
+            return prev;
+          });
         }
       })
       .catch(() => {});
-  }, []);
+  }, [preselectedCollection]);
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Set min date to tomorrow
+  // Set min date to tomorrow in user's local calendar timezone (avoids UTC off-by-one in PKT)
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const minDate = tomorrow.toISOString().split("T")[0];
+  const minDate = [
+    tomorrow.getFullYear(),
+    String(tomorrow.getMonth() + 1).padStart(2, "0"),
+    String(tomorrow.getDate()).padStart(2, "0"),
+  ].join("-");
 
   useEffect(() => {
     if (preselectedCollection) {

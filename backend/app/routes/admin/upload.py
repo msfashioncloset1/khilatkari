@@ -117,13 +117,14 @@ def validate_file_signature(chunk: bytes, ext: str) -> bool:
 
 
 def sanitize_filename(filename: str, is_video: bool = False) -> str:
-    """Generate a clean, safe filename with unique identifier and no path traversal."""
+    """Generate a clean, ASCII-only URL-safe filename with unique identifier and no path traversal."""
     stem = Path(filename).name  # Discard directory separators
     stem = Path(stem).stem
-    clean_stem = re.sub(r"[^\w\-]", "-", stem).strip("-").lower()
+    clean_stem = re.sub(r"[^a-zA-Z0-9\-]", "-", stem)
+    clean_stem = re.sub(r"-+", "-", clean_stem).strip("-").lower()
     if not clean_stem:
         clean_stem = "video" if is_video else "photo"
-    clean_stem = clean_stem[:40]
+    clean_stem = clean_stem[:40].rstrip("-") or ("video" if is_video else "photo")
     ext = Path(filename).suffix.lower()
     unique_suffix = uuid.uuid4().hex[:10]
     return f"{clean_stem}-{unique_suffix}{ext}"

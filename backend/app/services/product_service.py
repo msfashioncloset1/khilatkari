@@ -20,7 +20,7 @@ def doc_to_dict(doc: dict) -> dict:
         return None
     doc["id"] = str(doc.pop("_id"))
     if not doc.get("availability"):
-        doc["availability"] = "available"
+        doc["availability"] = "Available"
     if "videos" not in doc or doc.get("videos") is None:
         doc["videos"] = []
     return doc
@@ -55,6 +55,9 @@ async def get_all_products(
             {"name": {"$regex": safe_search, "$options": "i"}},
             {"description": {"$regex": safe_search, "$options": "i"}},
             {"color": {"$regex": safe_search, "$options": "i"}},
+            {"fabric": {"$regex": safe_search, "$options": "i"}},
+            {"craftsmanship": {"$regex": safe_search, "$options": "i"}},
+            {"category": {"$regex": safe_search, "$options": "i"}},
         ]
     if featured is not None:
         query["featured"] = featured

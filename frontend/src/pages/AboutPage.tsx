@@ -5,89 +5,6 @@ import { BRAND, WHATSAPP_URL, CITIES } from "../data/constants";
 import { homepageService, type AboutPageConfig, type ImagePositionConfig } from "../services/homepage";
 import { getResponsiveImageProps, handleMediaImageError } from "../utils/media";
 
-const STORAGE_KEY_CONTENT = "khilatkari_cached_homepage_content";
-
-const INITIAL_ABOUT_CONFIG: AboutPageConfig = {
-  heroHeadlineMain: "A Celebration of Authentic",
-  heroHeadlineItalic: "South Asian Heritage",
-  heroIntroText:
-    "KhilatKari was born out of a profound admiration for the timeless artistry of South Asian handcrafts, reimagined for the contemporary woman through an exclusive in-home experience.",
-  philosophyHeadline: "Why We Operate Exclusively by Appointment",
-  philosophyPara1:
-    "In an age of mass-produced, fast-fashion retail, true luxury has become rare. Browsing crowded store racks with hurried sales staff cannot do justice to a bridal ensemble adorned with months of delicate hand-embroidery.",
-  philosophyPara2:
-    "At KhilatKari, we replaced the conventional store with an intimate, private home viewing model. You and your family review our curated collections within the quiet comfort of your own living room across Lahore, Islamabad, Rawalpindi, and Peshawar.",
-  philosophyPara3:
-    "You feel the weight of pure chiffon, inspect the gleam of genuine metal Kamdani threads, and drape shawls under warm home lighting before making any decision.",
-  ctaHeadline: "Experience the Collection Firsthand",
-  ctaBodyText:
-    "Request your private appointment today and discover handcrafted luxury in the comfort of your own home.",
-  collageImage1: {
-    id: "about-col-1",
-    mediaType: "image",
-    imageUrl:
-      "https://res.cloudinary.com/iv29blwq/image/upload/v1791391867/ms_fashions/whatsapp-image-2026-09-15-at-4-36-34-pm-0e343c6b5e.jpg",
-    zoom: 1.0,
-    posX: 50.0,
-    posY: 0.0,
-  },
-  collageImage2: {
-    id: "about-col-2",
-    mediaType: "image",
-    imageUrl:
-      "https://res.cloudinary.com/iv29blwq/image/upload/v1792939208/ms_fashions/screenshot_20260719_141607_instagram-2b63948073.jpg",
-    zoom: 1.05,
-    posX: 67.0,
-    posY: 2.0,
-  },
-  collageImage3: {
-    id: "about-col-3",
-    mediaType: "image",
-    imageUrl:
-      "https://res.cloudinary.com/iv29blwq/image/upload/v1792939236/ms_fashions/screenshot_20260719_141645_instagram-b5554be515.jpg",
-    zoom: 1.0,
-    posX: 50.0,
-    posY: 18.0,
-  },
-  collageImage4: {
-    id: "about-col-4",
-    mediaType: "image",
-    imageUrl:
-      "https://res.cloudinary.com/iv29blwq/image/upload/v1791391857/ms_fashions/whatsapp-image-2026-09-15-at-4-36-32-pm-3aad42d659.jpg",
-    zoom: 1.0,
-    posX: 50.0,
-    posY: 39.0,
-  },
-};
-
-function getCachedAboutPageConfig(): AboutPageConfig {
-  if (typeof window !== "undefined") {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY_CONTENT);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed.aboutPage) {
-          return {
-            ...INITIAL_ABOUT_CONFIG,
-            ...parsed.aboutPage,
-          };
-        }
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-  }
-  return INITIAL_ABOUT_CONFIG;
-}
-
-// Static defaults — initialized with verified brand admin images to eliminate flash
-const DEFAULT_COLLAGE: [string, string, string, string] = [
-  INITIAL_ABOUT_CONFIG.collageImage1?.imageUrl || "",
-  INITIAL_ABOUT_CONFIG.collageImage2?.imageUrl || "",
-  INITIAL_ABOUT_CONFIG.collageImage3?.imageUrl || "",
-  INITIAL_ABOUT_CONFIG.collageImage4?.imageUrl || "",
-];
-
 const DEFAULT_COLLAGE_ALTS = [
   "KhilatKari Heritage Model",
   "Kamdani Work Detailing",
@@ -97,19 +14,36 @@ const DEFAULT_COLLAGE_ALTS = [
 
 function CollageImg({
   slot,
-  defaultSrc,
   alt,
   className,
+  loading,
 }: {
   slot?: ImagePositionConfig;
-  defaultSrc: string;
   alt: string;
   className: string;
+  loading: boolean;
 }) {
-  const src = slot?.imageUrl || defaultSrc;
+  const src = slot?.imageUrl?.trim() || "";
   const posX = slot?.posX ?? 50;
   const posY = slot?.posY ?? 0; // "object-top" equivalent is posY=0
   const zoom = slot?.zoom ?? 1.0;
+
+  if (!src) {
+    if (loading) {
+      return <div className={`${className} skeleton`} aria-hidden="true" />;
+    }
+    return (
+      <div
+        className={`${className} bg-[#F2EDE6] flex items-center justify-center`}
+        aria-hidden="true"
+      >
+        <div className="w-12 h-12 rounded-full border border-[#C9A96E]/50 flex items-center justify-center text-[#C9A96E] font-serif text-sm font-semibold">
+          KK
+        </div>
+      </div>
+    );
+  }
+
   return (
     <img
       {...getResponsiveImageProps(src, "collage")}
@@ -129,7 +63,10 @@ function CollageImg({
 }
 
 export default function AboutPage() {
-  const [cms, setCms] = useState<AboutPageConfig>(getCachedAboutPageConfig);
+  const [cms, setCms] = useState<AboutPageConfig | null>(
+    () => homepageService.getCachedPublic()?.aboutPage ?? null
+  );
+  const [loading, setLoading] = useState(() => !homepageService.getCachedPublic());
 
   useEffect(() => {
     homepageService
@@ -137,19 +74,15 @@ export default function AboutPage() {
       .then((res) => {
         const data = res.data;
         if (res.success && data) {
-          const freshAbout = data.aboutPage;
-          if (freshAbout) {
-            setCms((prev) => {
-              if (JSON.stringify(prev) === JSON.stringify(freshAbout)) return prev;
-              return freshAbout;
-            });
-          }
-          try {
-            localStorage.setItem(STORAGE_KEY_CONTENT, JSON.stringify(data));
-          } catch {}
+          const freshAbout = data.aboutPage ?? null;
+          setCms((prev) => {
+            if (JSON.stringify(prev) === JSON.stringify(freshAbout)) return prev;
+            return freshAbout;
+          });
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const values = [
@@ -214,28 +147,28 @@ export default function AboutPage() {
             <div className="space-y-3 sm:space-y-4">
               <CollageImg
                 slot={cms?.collageImage1}
-                defaultSrc={DEFAULT_COLLAGE[0]}
                 alt={DEFAULT_COLLAGE_ALTS[0]}
+                loading={loading}
                 className="w-full aspect-[3/4] object-cover border border-[#E0D8CE] shadow-xs"
               />
               <CollageImg
                 slot={cms?.collageImage2}
-                defaultSrc={DEFAULT_COLLAGE[1]}
                 alt={DEFAULT_COLLAGE_ALTS[1]}
+                loading={loading}
                 className="w-full aspect-square object-cover border border-[#E0D8CE] shadow-xs"
               />
             </div>
             <div className="space-y-3 sm:space-y-4 pt-4 sm:pt-8">
               <CollageImg
                 slot={cms?.collageImage3}
-                defaultSrc={DEFAULT_COLLAGE[2]}
                 alt={DEFAULT_COLLAGE_ALTS[2]}
+                loading={loading}
                 className="w-full aspect-square object-cover border border-[#E0D8CE] shadow-xs"
               />
               <CollageImg
                 slot={cms?.collageImage4}
-                defaultSrc={DEFAULT_COLLAGE[3]}
                 alt={DEFAULT_COLLAGE_ALTS[3]}
+                loading={loading}
                 className="w-full aspect-[3/4] object-cover border border-[#E0D8CE] shadow-xs"
               />
             </div>
